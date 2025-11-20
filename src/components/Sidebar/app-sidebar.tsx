@@ -3,6 +3,7 @@
 import * as React from "react"
 import {
   GalleryVerticalEnd,
+  Home,
   SquareTerminal,
   UserPlus,
 } from "lucide-react"
@@ -27,13 +28,18 @@ const data = {
   ],
   navMain: [
     {
+      title: "Dashboard",
+      url: "/dashboard",
+      icon: Home,
+      isActive: true,
+    },
+    {
       title: "Users",
       url: "#",
       icon: SquareTerminal,
       isActive: true,
       items: [
         { title: "Lista", url: "/Users" },
-        { title: "Onboarding", url: "/Onboarding" },
       ],
     },
   ],
