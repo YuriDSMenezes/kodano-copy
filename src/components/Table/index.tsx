@@ -1,3 +1,4 @@
+"use client";
 import { flexRender, Table as TanstackTable } from "@tanstack/react-table";
 
 interface TableProps<TData> {

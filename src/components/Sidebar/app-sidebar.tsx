@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   GalleryVerticalEnd,
   SquareTerminal,
+  UserPlus,
 } from "lucide-react"
 
 import { TeamSwitcher } from "@/components/Sidebar/team-switcher"
@@ -32,6 +33,7 @@ const data = {
       isActive: true,
       items: [
         { title: "Lista", url: "/Users" },
+        { title: "Onboarding", url: "/Onboarding" },
       ],
     },
   ],

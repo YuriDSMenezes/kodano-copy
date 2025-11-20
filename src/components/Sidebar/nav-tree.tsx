@@ -49,7 +49,7 @@ function TreeItem({ node }: { node: NavNode }) {
       <Collapsible asChild defaultOpen={node.isActive} className="group/collapsible">
         <SidebarComponent.MenuItem>
           <CollapsibleTrigger asChild>
-            <SidebarComponent.MenuButton tooltip={node.title}>
+            <SidebarComponent.MenuButton tooltip={node.title} isActive={node.isActive}>
               {Icon ? <Icon /> : null}
               <span>{node.title}</span>
               <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
