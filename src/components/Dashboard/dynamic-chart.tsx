@@ -6,8 +6,12 @@ import { TremorBarChartComponent } from "./Charts/tremor/tremor-bar-chart"
 import { TremorLineChartComponent } from "./Charts/tremor/tremor-line-chart"
 import { TremorAreaChartComponent } from "./Charts/tremor/tremor-area-chart"
 import { TremorDonutChartComponent } from "./Charts/tremor/tremor-donut-chart"
+import { DynamicKPI } from "./dynamic-kpi"
 import type { CustomChartConfig } from "@/types/dashboard"
-import { getDataBySource } from "@/mock/dashboard"
+import { processChartData } from "./helpers/chart-data-processor"
+import { extractCategories } from "./helpers/chart-categories"
+import { normalizeColors } from "./helpers/chart-colors"
+import { processDonutData } from "./helpers/chart-donut"
 
 type DynamicChartProps = {
   config: CustomChartConfig
@@ -21,104 +25,29 @@ export function DynamicChart({
   showTitle = true,
 }: DynamicChartProps) {
   const chartData = React.useMemo(() => {
-    if (!config.queries || config.queries.length === 0) {
-      console.warn("No queries found in config:", config)
+    if (config.type === "kpi") {
       return []
     }
-
-    const dataBySource: Record<string, any[]> = {}
-
-    config.queries.forEach((query) => {
-      try {
-        const sourceData = getDataBySource(query.dataSource, query)
-        if (!dataBySource[query.dataSource]) {
-          dataBySource[query.dataSource] = sourceData
-        }
-      } catch (error) {
-        console.error(`Error getting data for source ${query.dataSource}:`, error)
-      }
-    })
-
-    // Combinar dados de múltiplas fontes se necessário
-    if (config.queries.length === 1) {
-      const query = config.queries[0]
-      const sourceData = dataBySource[query.dataSource] || []
-      
-      // Garantir que os dados tenham o campo da categoria (nome da query)
-      const processedData = sourceData.map((item) => ({
-        name: item.name || item.date || item.category || String(item.id),
-        [query.name]: item.value || item.amount || 0,
-      }))
-      
-      console.log("Single query processed data:", processedData)
-      return processedData
-    }
-
-    // Para múltiplas queries, combinar os dados
-    // Primeiro, coletar TODOS os índices únicos de todas as fontes
-    const allIndexes = new Set<string>()
-    
-    config.queries.forEach((query) => {
-      const sourceData = dataBySource[query.dataSource] || []
-      sourceData.forEach((item) => {
-        const index = item.name || item.date || item.category || String(item.id)
-        allIndexes.add(index)
-      })
-    })
-
-    // Criar estrutura combinada com todos os índices
-    const combinedData: Record<string, any> = {}
-    
-    // Inicializar todos os índices
-    allIndexes.forEach((index) => {
-      combinedData[index] = { name: index }
-      // Inicializar todas as categorias com 0
-      config.queries.forEach((query) => {
-        combinedData[index][query.name] = 0
-      })
-    })
-
-    // Preencher os valores de cada query
-    config.queries.forEach((query) => {
-      const sourceData = dataBySource[query.dataSource] || []
-      sourceData.forEach((item) => {
-        const index = item.name || item.date || item.category || String(item.id)
-        const value = item.value || item.amount || 0
-        if (combinedData[index]) {
-          combinedData[index][query.name] = value
-        }
-      })
-    })
-
-    const result = Object.values(combinedData).sort((a, b) => {
-      // Ordenar por nome para manter consistência
-      return String(a.name).localeCompare(String(b.name))
-    })
-    
-    console.log("Combined data for multiple queries:", result)
-    console.log("Categories:", config.queries.map(q => q.name))
-    
-    return result
-  }, [config.queries])
+    return processChartData(config)
+  }, [config])
 
   const categories = React.useMemo(() => {
-    if (config.type === "donut") {
-      return config.queries.map((q) => q.name)
+    if (config.type === "kpi") {
+      return []
     }
-    return config.queries.map((q) => q.name)
-  }, [config.queries, config.type])
+    return extractCategories(config)
+  }, [config])
 
   const normalizedColors = React.useMemo(() => {
-    return config.style.colors.map((color) => {
-      if (color.startsWith("var(") || color.startsWith("#")) {
-        return color
-      }
-      if (color.startsWith("--")) {
-        return `var(${color})`
-      }
-      return color
-    })
-  }, [config.style.colors])
+    if (config.type === "kpi" || !config.style?.colors) {
+      return []
+    }
+    return normalizeColors(config.style.colors)
+  }, [config])
+
+  if (config.type === "kpi") {
+    return <DynamicKPI config={config as CustomChartConfig & { type: "kpi" }} />
+  }
 
   const renderChart = () => {
     if (chartData.length === 0) {
@@ -129,15 +58,6 @@ export function DynamicChart({
         </div>
       )
     }
-
-    console.log("Rendering chart:", {
-      type: config.type,
-      dataLength: chartData.length,
-      categories,
-      colors: normalizedColors,
-      firstDataItem: chartData[0],
-      allDataItems: chartData,
-    })
 
     switch (config.type) {
       case "bar":
@@ -151,15 +71,6 @@ export function DynamicChart({
           />
         )
       case "line":
-        console.log("Line chart - data:", chartData)
-        console.log("Line chart - categories:", categories)
-        console.log("Line chart - checking if categories exist in data:", 
-          chartData.map(item => ({
-            name: item.name,
-            hasCategories: categories.map(cat => ({ [cat]: item[cat] !== undefined }))
-          }))
-        )
-        
         return (
           <TremorLineChartComponent
             data={chartData}
@@ -180,19 +91,7 @@ export function DynamicChart({
           />
         )
       case "donut":
-        const donutData = chartData.map((item) => {
-          if (item.name && (item.value !== undefined || item[categories[0]] !== undefined)) {
-            return {
-              name: item.name,
-              value: item.value || item[categories[0]] || 0,
-            }
-          }
-          const value = item.value || Object.values(item).find((v) => typeof v === "number") || 0
-          return {
-            name: item.name || String(value),
-            value,
-          }
-        })
+        const donutData = processDonutData(chartData, categories)
         return (
           <TremorDonutChartComponent
             data={donutData}

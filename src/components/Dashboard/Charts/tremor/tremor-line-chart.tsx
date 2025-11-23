@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
 
 type TremorLineChartProps = {
   data: Array<Record<string, any>>
-  index: string // Campo usado como índice (eixo X)
-  categories: string[] // Campos numéricos para as linhas
+  index: string 
+  categories: string[] 
   colors?: string[]
   showLegend?: boolean
   showGridLines?: boolean
@@ -27,15 +27,27 @@ export function TremorLineChartComponent({
   className,
   height,
 }: TremorLineChartProps) {
-  // Garantir altura mínima quando não especificada
   const chartHeight = height || 300
+
+  const safeCategories = categories || []
+  const safeColors = colors || []
+  
+  if (safeCategories.length === 0) {
+    return (
+      <div className={cn("w-full h-full min-h-[300px] flex items-center justify-center", className)}>
+        <div className="text-[var(--dashboard-text-secondary)] text-sm">
+          Nenhuma categoria configurada
+        </div>
+      </div>
+    )
+  }
   
   return (
     <div className={cn("w-full h-full min-h-[300px]", className)} style={{ height: `${chartHeight}px` }}>
       <TremorLineChart
         data={data}
         index={index}
-        categories={categories}
+        categories={safeCategories}
         colors={colors}
         showLegend={showLegend}
         showGridLines={showGridLines}

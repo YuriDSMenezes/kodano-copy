@@ -27,8 +27,11 @@ export function TremorBarChartComponent({
   className,
   height,
 }: TremorBarChartProps) {
-  // Garantir altura mínima quando não especificada
   const chartHeight = height || 300
+
+  console.log({
+    data ,index ,categories, colors, showLegend, showGridLines
+  }, '###')
   
   return (
     <div className={cn("w-full h-full min-h-[300px]", className)} style={{ height: `${chartHeight}px` }}>

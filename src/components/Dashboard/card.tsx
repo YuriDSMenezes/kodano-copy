@@ -24,7 +24,7 @@ export function DashboardCard({
         className
       )}
     >
-      <div className="flex items-center justify-between mb-4 flex-shrink-0">
+      <div className="flex items-center justify-between mb-4 shrink-0">
         <div className="flex items-center gap-2">
           {icon && (
             <span className="text-(--dashboard-text-secondary)">{icon}</span>

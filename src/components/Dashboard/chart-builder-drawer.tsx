@@ -1,34 +1,34 @@
 "use client"
 
 import * as React from "react"
-import { useForm, Controller } from "react-hook-form"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from "@/components/ui/sheet"
+import { useForm } from "react-hook-form"
+import { BarChart3, LineChart, AreaChart, PieChart, Check, TrendingUp } from "lucide-react"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectTrigger, SelectContent, SelectItem } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select"
 import { DataSourceSelector } from "./data-source-selector"
-import { DynamicChart } from "./dynamic-chart"
+import { cn } from "@/lib/utils"
 import type {
   CustomChartType,
   CustomChartConfig,
   ChartQuery,
   DataSource,
+  KPIStatus,
 } from "@/types/dashboard"
 
-const CHART_TYPE_LABELS: Record<CustomChartType, string> = {
-  bar: "Barra",
-  line: "Linha",
-  area: "Área",
-  donut: "Rosca",
-}
+const CHART_TYPES: Array<{
+  type: CustomChartType
+  label: string
+  icon: React.ComponentType<{ className?: string }>
+}> = [
+  { type: "bar", label: "Barra", icon: BarChart3 },
+  { type: "line", label: "Linha", icon: LineChart },
+  { type: "area", label: "Área", icon: AreaChart },
+  { type: "donut", label: "Rosca", icon: PieChart },
+  { type: "kpi", label: "KPI", icon: TrendingUp },
+]
 
 const DEFAULT_COLORS = [
   "var(--dashboard-primary)",
@@ -45,6 +45,8 @@ type ChartBuilderFormData = {
   dataSources: DataSource[]
   queries: ChartQuery[]
   colors: string[]
+  status?: KPIStatus
+  range?: string
 }
 
 type ChartBuilderDrawerProps = {
@@ -54,27 +56,124 @@ type ChartBuilderDrawerProps = {
   editingConfig?: CustomChartConfig | null
 }
 
+function ChartTypeCard({
+  icon: Icon,
+  label,
+  isSelected,
+  onClick,
+}: {
+  icon: React.ComponentType<{ className?: string }>
+  label: string
+  isSelected: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "relative cursor-pointer p-4 rounded-lg border-2 transition-all hover:shadow-md",
+        "flex flex-col items-center justify-center gap-2 min-h-[100px]",
+        isSelected
+          ? "border-[var(--dashboard-primary)] bg-[var(--dashboard-primary)]/5"
+          : "border-[var(--dashboard-border)] hover:border-[var(--dashboard-primary)]/50"
+      )}
+    >
+      {isSelected && (
+        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--dashboard-primary)] flex items-center justify-center">
+          <Check className="w-3 h-3 text-white" />
+        </div>
+      )}
+      <div
+        className={cn(
+          "p-3 rounded-lg",
+          isSelected
+            ? "bg-[var(--dashboard-primary)]/10"
+            : "bg-[var(--dashboard-bg-light)]"
+        )}
+      >
+        <Icon
+          className={cn(
+            "w-6 h-6",
+            isSelected
+              ? "text-[var(--dashboard-primary)]"
+              : "text-[var(--dashboard-text-secondary)]"
+          )}
+        />
+      </div>
+      <div className="text-center">
+        <div
+          className={cn(
+            "text-sm font-medium",
+            isSelected
+              ? "text-[var(--dashboard-primary)]"
+              : "text-[var(--dashboard-text-primary)]"
+          )}
+        >
+          {label}
+        </div>
+      </div>
+    </button>
+  )
+}
+
+function ColorSelector({
+  colors,
+  selectedColors,
+  onColorToggle,
+}: {
+  colors: string[]
+  selectedColors: string[]
+  onColorToggle: (color: string) => void
+}) {
+  return (
+    <div className="space-y-4">
+      <Label>Cores do Gráfico</Label>
+      <div className="grid grid-cols-6 gap-2 mt-2">
+        {colors.map((color, index) => {
+          const isSelected = selectedColors.includes(color)
+          return (
+            <button
+              key={index}
+              type="button"
+              onClick={() => onColorToggle(color)}
+              className={cn(
+                "w-10 h-10 rounded border-2 transition-all",
+                isSelected
+                  ? "border-[var(--dashboard-primary)] ring-2 ring-[var(--dashboard-primary)]/40 scale-110"
+                  : "border-gray-300 hover:border-gray-400"
+              )}
+              style={{ backgroundColor: color }}
+              aria-label={`Selecionar cor ${index + 1}`}
+            />
+          )
+        })}
+      </div>
+      <p className="text-xs text-[var(--dashboard-text-secondary)] mt-2">
+        Selecione uma ou mais cores para o gráfico
+      </p>
+    </div>
+  )
+}
+
 export function ChartBuilderDrawer({
   open,
   onOpenChange,
   onSave,
   editingConfig,
 }: ChartBuilderDrawerProps) {
-  const {
-    register,
-    handleSubmit,
-    control,
-    watch,
-    setValue,
-    reset,
-  } = useForm<ChartBuilderFormData>({
+  const [showForm, setShowForm] = React.useState(false)
+
+  const form = useForm<ChartBuilderFormData>({
     defaultValues: editingConfig
       ? {
           title: editingConfig.title,
           type: editingConfig.type,
           dataSources: editingConfig.queries.map((q) => q.dataSource),
           queries: editingConfig.queries,
-          colors: editingConfig.style.colors,
+          colors: editingConfig.style?.colors || [],
+          status: editingConfig.status || "within",
+          range: editingConfig.range || "",
         }
       : {
           title: "",
@@ -82,53 +181,55 @@ export function ChartBuilderDrawer({
           dataSources: [],
           queries: [],
           colors: [DEFAULT_COLORS[0]],
+          status: "within",
+          range: "",
         },
   })
+
+  const { register, handleSubmit, watch, setValue, reset, formState } = form
+  const { errors } = formState
 
   const watchedType = watch("type")
   const watchedDataSources = watch("dataSources")
   const watchedQueries = watch("queries")
   const watchedColors = watch("colors")
+  const watchedStatus = watch("status")
+  const isKPI = watchedType === "kpi"
 
   React.useEffect(() => {
     if (!open) {
       reset()
+      setShowForm(false)
     } else if (editingConfig) {
       reset({
         title: editingConfig.title,
         type: editingConfig.type,
         dataSources: editingConfig.queries.map((q) => q.dataSource),
         queries: editingConfig.queries,
-        colors: editingConfig.style.colors,
+        colors: editingConfig.style?.colors || [],
+        status: editingConfig.status || "within",
+        range: editingConfig.range || "",
       })
+      setShowForm(true)
     }
   }, [open, editingConfig, reset])
 
-  const onSubmit = (data: ChartBuilderFormData) => {
-    const config: CustomChartConfig = {
-      id: editingConfig?.id || `chart_${Date.now()}`,
-      title: data.title,
-      type: data.type,
-      queries: data.queries,
-      style: {
-        colors: data.colors,
-      },
-      layout: editingConfig?.layout || {
-        x: 0,
-        y: 0,
-        w: 4,
-        h: 4,
-      },
-      createdAt: editingConfig?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }
-    onSave(config)
-    onOpenChange(false)
+  const handleChartTypeSelect = (type: CustomChartType) => {
+    setValue("type", type)
+    setShowForm(true)
+  }
+
+  const handleColorToggle = (color: string) => {
+    const newColors = watchedColors.includes(color)
+      ? watchedColors.filter((c) => c !== color)
+      : [...watchedColors, color]
+    setValue("colors", newColors)
   }
 
   const handleSourcesChange = (sources: DataSource[]) => {
     setValue("dataSources", sources)
-    const newQueries: ChartQuery[] = sources.map((source) => {
+    const sourcesToUse = isKPI ? sources.slice(0, 1) : sources
+    const newQueries: ChartQuery[] = sourcesToUse.map((source) => {
       const existing = watchedQueries.find((q) => q.dataSource === source)
       return (
         existing || {
@@ -145,125 +246,123 @@ export function ChartBuilderDrawer({
     setValue("queries", queries)
   }
 
+  const onSubmit = (data: ChartBuilderFormData) => {
+    const config: CustomChartConfig = {
+      id: editingConfig?.id || `chart_${Date.now()}`,
+      title: data.title,
+      type: data.type,
+      queries: data.queries,
+      style: isKPI ? undefined : {
+        colors: data.colors,
+      },
+      layout: editingConfig?.layout || {
+        x: 0,
+        y: 0,
+        w: 4,
+        h: 4,
+      },
+      createdAt: editingConfig?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      ...(isKPI && {
+        status: data.status || "within",
+        range: data.range || "",
+      }),
+    }
+    onSave(config)
+    onOpenChange(false)
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-2xl overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>
-            {editingConfig ? "Editar Gráfico" : "Criar Novo Gráfico"}
-          </SheetTitle>
-          <SheetDescription>
-            Configure seu gráfico customizado escolhendo o tipo, fonte de dados e
-            estilo.
-          </SheetDescription>
-        </SheetHeader>
-
+      <SheetContent side="right" className="w-full sm:max-w-2xl overflow-y-auto p-4">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-6">
-          <div>
-            <Label htmlFor="title">Título do Gráfico</Label>
-            <Input
-              id="title"
-              {...register("title", { required: "Título é obrigatório" })}
-              placeholder="Ex: Transações por Mês"
-              className="mt-1"
-            />
-          </div>
-
-          <div>
-            <Label>Tipo de Gráfico</Label>
-            <Controller
-              name="type"
-              control={control}
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="mt-1">
-                    {CHART_TYPE_LABELS[field.value]}
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(CHART_TYPE_LABELS) as CustomChartType[]).map(
-                      (type) => (
-                        <SelectItem key={type} value={type}>
-                          {CHART_TYPE_LABELS[type]}
-                        </SelectItem>
-                      )
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-
-          <DataSourceSelector
-            selectedSources={watchedDataSources}
-            onSourcesChange={handleSourcesChange}
-            queries={watchedQueries}
-            onQueriesChange={handleQueriesChange}
-          />
-
-          <div>
-            <Label>Cores do Gráfico</Label>
-            <div className="grid grid-cols-6 gap-2 mt-2">
-              {DEFAULT_COLORS.map((color, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => {
-                    const newColors = [...watchedColors]
-                    if (newColors.includes(color)) {
-                      setValue(
-                        "colors",
-                        newColors.filter((c) => c !== color)
-                      )
-                    } else {
-                      setValue("colors", [...newColors, color])
-                    }
-                  }}
-                  className={`w-10 h-10 rounded border-2 ${
-                    watchedColors.includes(color)
-                      ? "border-[var(--dashboard-primary)] ring-2 ring-offset-2"
-                      : "border-gray-300"
-                  }`}
-                  style={{ backgroundColor: color }}
-                  aria-label={`Selecionar cor ${index + 1}`}
+          <div className="space-y-4">
+            <Label>Selecione o tipo de gráfico</Label>
+            <div className="grid grid-cols-4 gap-3">
+              {CHART_TYPES.map((chart) => (
+                <ChartTypeCard
+                  key={chart.type}
+                  icon={chart.icon}
+                  label={chart.label}
+                  isSelected={watchedType === chart.type}
+                  onClick={() => handleChartTypeSelect(chart.type)}
                 />
               ))}
             </div>
-            <p className="text-xs text-[var(--dashboard-text-secondary)] mt-2">
-              Selecione uma ou mais cores para o gráfico
-            </p>
           </div>
 
-          {watchedQueries.length > 0 && (
-            <div>
-              <Label>Preview</Label>
-              <div className="mt-2 p-4 border border-[var(--dashboard-border)] rounded-lg bg-[var(--dashboard-bg-light)]">
-                <DynamicChart
-                  config={{
-                    id: "preview",
-                    title: watchedType || "bar",
-                    type: watchedType,
-                    queries: watchedQueries,
-                    style: { colors: watchedColors },
-                    layout: { x: 0, y: 0, w: 4, h: 4 },
-                  }}
-                  height={200}
+          {showForm && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="title">
+                  {isKPI ? "Título do KPI" : "Título do Gráfico"}
+                </Label>
+                <Input
+                  id="title"
+                  {...register("title", { required: "Título é obrigatório" })}
+                  placeholder={isKPI ? "Ex: Transações Totais" : "Ex: Transações por Mês"}
+                  className="mt-1"
                 />
+                {errors.title && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.title.message}
+                  </p>
+                )}
               </div>
+
+              {isKPI && (
+                <>
+                  <div>
+                    <Label htmlFor="status">Status</Label>
+                    <Select
+                      value={watchedStatus || "within"}
+                      onValueChange={(value) => setValue("status", value as KPIStatus)}
+                    >
+                      <SelectTrigger className="mt-1">
+                        {watchedStatus === "within" && "Dentro do Normal"}
+                        {watchedStatus === "observe" && "Observar"}
+                        {watchedStatus === "critical" && "Crítico"}
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="within">Dentro do Normal</SelectItem>
+                        <SelectItem value="observe">Observar</SelectItem>
+                        <SelectItem value="critical">Crítico</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="range">Range (opcional)</Label>
+                    <Input
+                      id="range"
+                      {...register("range")}
+                      placeholder="Ex: 200-410"
+                      className="mt-1"
+                    />
+                  </div>
+                </>
+              )}
+
+              <DataSourceSelector
+                selectedSources={watchedDataSources}
+                onSourcesChange={handleSourcesChange}
+                queries={watchedQueries}
+                onQueriesChange={handleQueriesChange}
+              />
+
+              {!isKPI && (
+                <ColorSelector
+                  colors={DEFAULT_COLORS}
+                  selectedColors={watchedColors}
+                  onColorToggle={handleColorToggle}
+                />
+              )}
+
+              <Button type="submit" className="w-full">
+                {isKPI ? "Salvar KPI" : "Salvar Gráfico"}
+              </Button>
             </div>
           )}
-
-          <SheetFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={watchedQueries.length === 0}>
-              {editingConfig ? "Salvar Alterações" : "Criar Gráfico"}
-            </Button>
-          </SheetFooter>
         </form>
       </SheetContent>
     </Sheet>

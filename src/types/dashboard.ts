@@ -1,4 +1,6 @@
-export type CustomChartType = "bar" | "line" | "area" | "donut"
+export type CustomChartType = "bar" | "line" | "area" | "donut" | "kpi"
+
+export type KPIStatus = "within" | "observe" | "critical"
 
 export type DataSource =
   | "payout"
@@ -39,10 +41,13 @@ export interface CustomChartConfig {
   title: string
   type: CustomChartType
   queries: ChartQuery[]
-  style: ChartStyle
+  style?: ChartStyle // Opcional para KPIs
   layout: WidgetLayout
   createdAt?: string
   updatedAt?: string
+  // Campos específicos para KPIs
+  status?: KPIStatus
+  range?: string
 }
 
 export interface DashboardWidget {
