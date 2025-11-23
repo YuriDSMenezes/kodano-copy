@@ -4,7 +4,7 @@ import { DonutChart as TremorDonutChart } from "@tremor/react"
 import { cn } from "@/lib/utils"
 
 type TremorDonutChartProps = {
-  data: Array<Record<string, any>>
+  data: Array<Record<string, unknown>>
   category: string
   value: string
   colors?: string[]
@@ -22,10 +22,18 @@ export function TremorDonutChartComponent({
   className,
   height,
 }: TremorDonutChartProps) {
-  const chartHeight = height || 300
+  if (!category || !value) {
+    return (
+      <div className={cn("w-full h-full min-h-[200px] flex items-center justify-center", className)}>
+        <div className="text-(--dashboard-text-secondary) text-sm">
+          No category or value configured
+        </div>
+      </div>
+    )
+  }
   
   return (
-    <div className={cn("w-full h-full flex items-center justify-center min-h-[300px]", className)} style={{ height: `${chartHeight}px` }}>
+    <div className={cn("w-full h-full", className)} style={height ? { height: `${height}px` } : undefined}>
       <TremorDonutChart
         data={data}
         category={category}

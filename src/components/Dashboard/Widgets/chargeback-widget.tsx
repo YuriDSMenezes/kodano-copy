@@ -26,7 +26,7 @@ export function ChargebackWidget({
       }}
     >
       <div className="space-y-2">
-        <div className="text-sm text-[var(--dashboard-text-secondary)]">
+        <div className="text-sm text-(--dashboard-text-secondary)">
           Total: R$ {data.total.toLocaleString()}
         </div>
         <TremorBarChartComponent
@@ -36,7 +36,7 @@ export function ChargebackWidget({
           showLegend={false}
           showGridLines={false}
           height={120}
-          colors={["var(--dashboard-primary)"]}
+          colors={["(--dashboard-primary)"]}
         />
       </div>
     </MetricCard>

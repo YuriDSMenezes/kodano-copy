@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useForm } from "react-hook-form"
 import { BarChart3, LineChart, AreaChart, PieChart, Check, TrendingUp } from "lucide-react"
-import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -246,9 +246,17 @@ export function ChartBuilderDrawer({
     setValue("queries", queries)
   }
 
+  const generateId = React.useCallback(() => {
+    if (typeof crypto !== "undefined" && crypto.randomUUID) {
+      return `chart_${crypto.randomUUID()}`
+    }
+    return `chart_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
+  }, [])
+
   const onSubmit = (data: ChartBuilderFormData) => {
+    const now = new Date().toISOString()
     const config: CustomChartConfig = {
-      id: editingConfig?.id || `chart_${Date.now()}`,
+      id: editingConfig?.id || generateId(),
       title: data.title,
       type: data.type,
       queries: data.queries,
@@ -261,8 +269,8 @@ export function ChartBuilderDrawer({
         w: 4,
         h: 4,
       },
-      createdAt: editingConfig?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: editingConfig?.createdAt || now,
+      updatedAt: now,
       ...(isKPI && {
         status: data.status || "within",
         range: data.range || "",
@@ -275,6 +283,9 @@ export function ChartBuilderDrawer({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full sm:max-w-2xl overflow-y-auto p-4">
+        <SheetTitle className="sr-only">
+          {editingConfig ? "Editar Gráfico" : "Criar Novo Gráfico"}
+        </SheetTitle>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-6">
           <div className="space-y-4">
             <Label>Selecione o tipo de gráfico</Label>

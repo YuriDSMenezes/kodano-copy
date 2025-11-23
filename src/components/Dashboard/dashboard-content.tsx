@@ -6,56 +6,10 @@ import { Button } from "@/components/ui/button"
 import { ChartBuilderDrawer } from "./chart-builder-drawer"
 import { DynamicChart } from "./dynamic-chart"
 import { DraggableDashboard } from "./draggable-dashboard"
-import { TotalTransactionsWidget } from "./Widgets/total-transactions-widget"
-import { ChargebackWidget } from "./Widgets/chargeback-widget"
-import { PendingLiquidationWidget } from "./Widgets/pending-liquidation-widget"
-import { LiquidationCalendarWidget } from "./Widgets/liquidation-calendar-widget"
-import { InsightsWidget } from "./Widgets/insights-widget"
-import { PayoutWidget } from "./Widgets/payout-widget"
 import { useDashboard } from "@/hooks/use-dashboard"
-import { mockDashboardData } from "@/mock/dashboard"
 import type { DashboardWidget, CustomChartConfig, WidgetLayout } from "@/types/dashboard"
 import { initializeWidgetLayout, calculateNextPosition } from "./helpers/layout-initializer"
 import type { Layout } from "react-grid-layout"
-
-const DEFAULT_WIDGETS: DashboardWidget[] = [
-  {
-    id: "total-transactions",
-    type: "default",
-    config: null,
-    widgetComponent: "TotalTransactions",
-  },
-  {
-    id: "chargeback",
-    type: "default",
-    config: null,
-    widgetComponent: "Chargeback",
-  },
-  {
-    id: "pending-liquidation",
-    type: "default",
-    config: null,
-    widgetComponent: "PendingLiquidation",
-  },
-  {
-    id: "liquidation-calendar",
-    type: "default",
-    config: null,
-    widgetComponent: "LiquidationCalendar",
-  },
-  {
-    id: "insights",
-    type: "default",
-    config: null,
-    widgetComponent: "Insights",
-  },
-  {
-    id: "payout",
-    type: "default",
-    config: null,
-    widgetComponent: "Payout",
-  },
-]
 
 export function DashboardContent() {
   const { widgets, layouts, isLoading, addWidget, removeWidget, updateLayout } = useDashboard()
@@ -64,7 +18,7 @@ export function DashboardContent() {
     React.useState<CustomChartConfig | null>(null)
 
   const allWidgets = React.useMemo(() => {
-    const combined = [...DEFAULT_WIDGETS, ...widgets]
+    const combined = [...widgets]
     
     return combined.map((widget, index) => {
       const widgetLayout = layouts[widget.id] || initializeWidgetLayout(widget, index, widget.layout)
@@ -78,7 +32,7 @@ export function DashboardContent() {
   const handleSaveChart = async (config: CustomChartConfig) => {
     try {
       if (!editingConfig) {
-        const allWidgetsForPosition = [...DEFAULT_WIDGETS, ...widgets]
+        const allWidgetsForPosition = [...widgets]
         const widgetSize = config.type === "kpi" ? { w: 3, h: 2 } : { w: 6, h: 4 }
         const nextPos = calculateNextPosition(allWidgetsForPosition, widgetSize.w, widgetSize.h)
         
@@ -129,48 +83,7 @@ export function DashboardContent() {
   )
 
   const renderWidget = (widget: DashboardWidget) => {
-    if (widget.type === "default") {
-      switch (widget.widgetComponent) {
-        case "TotalTransactions":
-          return (
-            <TotalTransactionsWidget
-              data={mockDashboardData.metrics.totalTransactions}
-              chartData={mockDashboardData.transactionChartData}
-            />
-          )
-        case "Chargeback":
-          return (
-            <ChargebackWidget
-              data={mockDashboardData.metrics.chargeback}
-              chartData={mockDashboardData.chargebackChartData}
-            />
-          )
-        case "PendingLiquidation":
-          return (
-            <PendingLiquidationWidget
-              data={mockDashboardData.metrics.pendingLiquidation}
-              transactions={mockDashboardData.pendingLiquidations}
-            />
-          )
-        case "LiquidationCalendar":
-          return (
-            <LiquidationCalendarWidget
-              schedule={mockDashboardData.liquidationSchedule}
-            />
-          )
-        case "Insights":
-          return <InsightsWidget insights={mockDashboardData.insights} />
-        case "Payout":
-          return (
-            <PayoutWidget
-              metrics={mockDashboardData.metrics.payout}
-              recentPayouts={mockDashboardData.payouts}
-            />
-          )
-        default:
-          return null
-      }
-    } else if (widget.config) {
+    if (widget.config) {
       return <DynamicChart config={widget.config} />
     }
     return null
