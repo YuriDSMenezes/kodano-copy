@@ -30,11 +30,11 @@ export function DraggableDashboard({
       lg: gridLayout,
       md: gridLayout.map((item) => ({
         ...item,
-        w: Math.min(item.w, 6), // Limitar a 6 colunas no tablet
+        w: Math.min(item.w, 6),
       })),
       sm: gridLayout.map((item) => ({
         ...item,
-        w: 1, // 1 coluna no mobile
+        w: 1,
         x: 0,
       })),
     }

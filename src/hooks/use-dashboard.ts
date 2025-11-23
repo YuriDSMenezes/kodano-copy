@@ -93,7 +93,6 @@ export function useDashboard(): UseDashboardReturn {
         })
         if (!response.ok) throw new Error("Failed to remove widget")
         
-        // Remover layout também
         const newLayouts = { ...layouts }
         delete newLayouts[id]
         setLayouts(newLayouts)
@@ -110,7 +109,6 @@ export function useDashboard(): UseDashboardReturn {
   const updateLayout = React.useCallback(
     async (newLayouts: Record<string, WidgetLayout>) => {
       try {
-        // Atualização otimista
         setLayouts(newLayouts)
         
         const response = await fetch("/api/dashboard/layout", {
@@ -120,13 +118,11 @@ export function useDashboard(): UseDashboardReturn {
         })
         
         if (!response.ok) {
-          // Reverter em caso de erro
           await fetchWidgets()
           throw new Error("Failed to update layout")
         }
       } catch (error) {
         console.error("Error updating layout:", error)
-        // Reverter para estado anterior
         await fetchWidgets()
         throw error
       }

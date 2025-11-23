@@ -66,7 +66,6 @@ export function DashboardContent() {
   const allWidgets = React.useMemo(() => {
     const combined = [...DEFAULT_WIDGETS, ...widgets]
     
-    // Aplicar layouts aos widgets
     return combined.map((widget, index) => {
       const widgetLayout = layouts[widget.id] || initializeWidgetLayout(widget, index, widget.layout)
       return {
@@ -78,7 +77,6 @@ export function DashboardContent() {
 
   const handleSaveChart = async (config: CustomChartConfig) => {
     try {
-      // Se for um novo widget, calcular posição inicial
       if (!editingConfig) {
         const allWidgetsForPosition = [...DEFAULT_WIDGETS, ...widgets]
         const widgetSize = config.type === "kpi" ? { w: 3, h: 2 } : { w: 6, h: 4 }
@@ -95,7 +93,6 @@ export function DashboardContent() {
       
       await addWidget(config)
       
-      // Salvar layout do novo widget
       if (config.layout) {
         await updateLayout({
           [config.id]: config.layout,
@@ -110,10 +107,8 @@ export function DashboardContent() {
 
   const handleLayoutChange = React.useCallback(
     (layout: Layout[], allLayouts: Record<string, Layout[]>) => {
-      // Usar layout do breakpoint atual (lg por padrão)
       const currentLayout = allLayouts.lg || layout
       
-      // Converter Layout do react-grid-layout para WidgetLayout
       const newLayouts: Record<string, WidgetLayout> = {}
       currentLayout.forEach((item) => {
         newLayouts[item.i] = {
@@ -126,7 +121,6 @@ export function DashboardContent() {
         }
       })
       
-      // Atualizar layout no backend
       updateLayout(newLayouts).catch((error) => {
         console.error("Error updating layout:", error)
       })

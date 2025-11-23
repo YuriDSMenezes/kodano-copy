@@ -26,14 +26,12 @@ export function DraggableWidget({
       )}
       data-grid-id={id}
     >
-      {/* Drag Handle */}
       <div className="absolute top-2 left-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
         <div className="cursor-move p-1 rounded bg-background/80 hover:bg-background border border-(--dashboard-border) shadow-sm">
           <GripVertical className="w-4 h-4 text-(--dashboard-text-secondary)" />
         </div>
       </div>
 
-      {/* Remove Button */}
       {onRemove && (
         <Button
           variant="ghost"
@@ -46,7 +44,6 @@ export function DraggableWidget({
         </Button>
       )}
 
-      {/* Widget Content */}
       <div className="h-full">{children}</div>
     </div>
   )

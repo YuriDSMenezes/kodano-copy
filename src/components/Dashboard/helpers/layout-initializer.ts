@@ -19,17 +19,14 @@ export function initializeWidgetLayout(
   index: number,
   existingLayout?: WidgetLayout
 ): WidgetLayout {
-  // Se já tem layout, usar ele
   if (existingLayout) {
     return existingLayout
   }
 
-  // Se widget tem config com layout, usar layout do config
   if (widget.config?.layout) {
     return widget.config.layout
   }
 
-  // Para KPIs, usar tamanho menor
   if (widget.config?.type === "kpi") {
     return {
       ...KPI_WIDGET_SIZE,
@@ -38,8 +35,7 @@ export function initializeWidgetLayout(
     }
   }
 
-  // Para widgets padrão e outros, calcular posição baseada no índice
-  const colsPerRow = 2 // 2 widgets por linha (cada um ocupa 6 colunas de 12)
+  const colsPerRow = 2
   return {
     ...DEFAULT_WIDGET_SIZE,
     x: (index % colsPerRow) * 6,
@@ -75,7 +71,6 @@ export function calculateNextPosition(
     return { x: 0, y: 0 }
   }
 
-  // Encontrar a posição Y mais baixa
   let maxY = -1
   existingWidgets.forEach((widget) => {
     const layout = widget.layout || widget.config?.layout
@@ -87,14 +82,12 @@ export function calculateNextPosition(
     }
   })
 
-  // Encontrar espaço disponível na linha mais baixa
   const cols = 12
   const bottomRowWidgets = existingWidgets.filter((widget) => {
     const layout = widget.layout || widget.config?.layout
     return layout && layout.y + layout.h === maxY + 1
   })
 
-  // Calcular espaço ocupado na linha mais baixa
   const occupiedRanges: Array<{ start: number; end: number }> = []
   bottomRowWidgets.forEach((widget) => {
     const layout = widget.layout || widget.config?.layout
@@ -103,7 +96,6 @@ export function calculateNextPosition(
     }
   })
 
-  // Encontrar primeira posição disponível que caiba o novo widget
   for (let x = 0; x <= cols - newWidgetWidth; x++) {
     const canFit = !occupiedRanges.some(
       (range) => !(x + newWidgetWidth <= range.start || x >= range.end)
@@ -113,7 +105,6 @@ export function calculateNextPosition(
     }
   }
 
-  // Se não couber na linha atual, colocar na próxima linha
   return { x: 0, y: maxY + 1 }
 }
 

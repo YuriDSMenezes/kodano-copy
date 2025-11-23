@@ -41,11 +41,10 @@ export interface CustomChartConfig {
   title: string
   type: CustomChartType
   queries: ChartQuery[]
-  style?: ChartStyle // Opcional para KPIs
+  style?: ChartStyle
   layout: WidgetLayout
   createdAt?: string
   updatedAt?: string
-  // Campos específicos para KPIs
   status?: KPIStatus
   range?: string
 }
@@ -54,12 +53,12 @@ export interface DashboardWidget {
   id: string
   type: "default" | "custom"
   config: CustomChartConfig | null
-  widgetComponent?: string // Para widgets padrão como "TotalTransactions", "Chargeback", etc.
-  layout?: WidgetLayout // Layout para widgets padrão também
+  widgetComponent?: string
+  layout?: WidgetLayout
 }
 
 export interface DashboardLayout {
   widgets: DashboardWidget[]
-  layout: Record<string, WidgetLayout> // widgetId -> layout
+  layout: Record<string, WidgetLayout>
 }
 

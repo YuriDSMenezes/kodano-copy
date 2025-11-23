@@ -16,7 +16,6 @@ export async function PUT(request: NextRequest) {
     const body = await request.json()
     const { layouts }: { layouts: Record<string, WidgetLayout> } = body
 
-    // Atualizar layout de cada widget
     Object.entries(layouts).forEach(([widgetId, layout]) => {
       mockLayout[widgetId] = layout
     })
