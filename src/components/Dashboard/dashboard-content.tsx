@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { Plus, X } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ChartBuilderDrawer } from "./chart-builder-drawer"
 import { DynamicChart } from "./dynamic-chart"
+import { DraggableDashboard } from "./draggable-dashboard"
 import { TotalTransactionsWidget } from "./Widgets/total-transactions-widget"
 import { ChargebackWidget } from "./Widgets/chargeback-widget"
 import { PendingLiquidationWidget } from "./Widgets/pending-liquidation-widget"
@@ -13,7 +14,9 @@ import { InsightsWidget } from "./Widgets/insights-widget"
 import { PayoutWidget } from "./Widgets/payout-widget"
 import { useDashboard } from "@/hooks/use-dashboard"
 import { mockDashboardData } from "@/mock/dashboard"
-import type { DashboardWidget, CustomChartConfig } from "@/types/dashboard"
+import type { DashboardWidget, CustomChartConfig, WidgetLayout } from "@/types/dashboard"
+import { initializeWidgetLayout, calculateNextPosition } from "./helpers/layout-initializer"
+import type { Layout } from "react-grid-layout"
 
 const DEFAULT_WIDGETS: DashboardWidget[] = [
   {
@@ -55,27 +58,81 @@ const DEFAULT_WIDGETS: DashboardWidget[] = [
 ]
 
 export function DashboardContent() {
-  const { widgets, isLoading, addWidget, removeWidget } = useDashboard()
+  const { widgets, layouts, isLoading, addWidget, removeWidget, updateLayout } = useDashboard()
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false)
   const [editingConfig, setEditingConfig] =
     React.useState<CustomChartConfig | null>(null)
 
   const allWidgets = React.useMemo(() => {
-    return [...DEFAULT_WIDGETS, ...widgets]
-  }, [widgets])
+    const combined = [...DEFAULT_WIDGETS, ...widgets]
+    
+    // Aplicar layouts aos widgets
+    return combined.map((widget, index) => {
+      const widgetLayout = layouts[widget.id] || initializeWidgetLayout(widget, index, widget.layout)
+      return {
+        ...widget,
+        layout: widgetLayout,
+      }
+    })
+  }, [widgets, layouts])
 
   const handleSaveChart = async (config: CustomChartConfig) => {
     try {
-      if (editingConfig) {
-        await addWidget(config)
-      } else {
-        await addWidget(config)
+      // Se for um novo widget, calcular posição inicial
+      if (!editingConfig) {
+        const allWidgetsForPosition = [...DEFAULT_WIDGETS, ...widgets]
+        const widgetSize = config.type === "kpi" ? { w: 3, h: 2 } : { w: 6, h: 4 }
+        const nextPos = calculateNextPosition(allWidgetsForPosition, widgetSize.w, widgetSize.h)
+        
+        config.layout = {
+          ...config.layout,
+          x: nextPos.x,
+          y: nextPos.y,
+          w: widgetSize.w,
+          h: widgetSize.h,
+        }
       }
+      
+      await addWidget(config)
+      
+      // Salvar layout do novo widget
+      if (config.layout) {
+        await updateLayout({
+          [config.id]: config.layout,
+        })
+      }
+      
       setEditingConfig(null)
     } catch (error) {
       console.error("Error saving chart:", error)
     }
   }
+
+  const handleLayoutChange = React.useCallback(
+    (layout: Layout[], allLayouts: Record<string, Layout[]>) => {
+      // Usar layout do breakpoint atual (lg por padrão)
+      const currentLayout = allLayouts.lg || layout
+      
+      // Converter Layout do react-grid-layout para WidgetLayout
+      const newLayouts: Record<string, WidgetLayout> = {}
+      currentLayout.forEach((item) => {
+        newLayouts[item.i] = {
+          x: item.x,
+          y: item.y,
+          w: item.w,
+          h: item.h,
+          minW: item.minW,
+          minH: item.minH,
+        }
+      })
+      
+      // Atualizar layout no backend
+      updateLayout(newLayouts).catch((error) => {
+        console.error("Error updating layout:", error)
+      })
+    },
+    [updateLayout]
+  )
 
   const renderWidget = (widget: DashboardWidget) => {
     if (widget.type === "default") {
@@ -120,20 +177,7 @@ export function DashboardContent() {
           return null
       }
     } else if (widget.config) {
-      return (
-        <div className="relative group">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-background/80 hover:bg-background"
-            onClick={() => removeWidget(widget.id)}
-            aria-label="Remover widget"
-          >
-            <X className="w-4 h-4" />
-          </Button>
-          <DynamicChart config={widget.config} />
-        </div>
-      )
+      return <DynamicChart config={widget.config} />
     }
     return null
   }
@@ -166,13 +210,12 @@ export function DashboardContent() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {allWidgets.map((widget) => (
-          <div key={widget.id} className="h-full">
-            {renderWidget(widget)}
-          </div>
-        ))}
-      </div>
+      <DraggableDashboard
+        widgets={allWidgets}
+        onLayoutChange={handleLayoutChange}
+        renderWidget={renderWidget}
+        onRemoveWidget={removeWidget}
+      />
 
       <ChartBuilderDrawer
         open={isDrawerOpen}

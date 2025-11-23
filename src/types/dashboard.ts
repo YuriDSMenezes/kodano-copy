@@ -55,6 +55,7 @@ export interface DashboardWidget {
   type: "default" | "custom"
   config: CustomChartConfig | null
   widgetComponent?: string // Para widgets padrão como "TotalTransactions", "Chargeback", etc.
+  layout?: WidgetLayout // Layout para widgets padrão também
 }
 
 export interface DashboardLayout {
