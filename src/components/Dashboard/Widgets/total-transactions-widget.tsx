@@ -31,7 +31,7 @@ export function TotalTransactionsWidget({
         categories={["value"]}
         showLegend={false}
         showGridLines={false}
-        colors={["var(--dashboard-primary)"]}
+        colors={["#00C8DC"]}
       />
     </MetricCard>
   )

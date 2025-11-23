@@ -10,7 +10,6 @@ import { DynamicKPI } from "./dynamic-kpi"
 import type { CustomChartConfig } from "@/types/dashboard"
 import { processChartData } from "./helpers/chart-data-processor"
 import { extractCategories } from "./helpers/chart-categories"
-import { normalizeColors } from "./helpers/chart-colors"
 import { processDonutData } from "./helpers/chart-donut"
 
 type DynamicChartProps = {
@@ -42,7 +41,28 @@ export function DynamicChart({
     if (config.type === "kpi" || !config.style?.colors) {
       return []
     }
-    return normalizeColors(config.style.colors)
+
+    const colors = config.style.colors
+    const categoriesCount = categories.length
+
+    if (colors.length < categoriesCount) {
+      const defaultColors = [
+        "#00C8DC",
+        "#10b981",
+        "#f59e0b",
+        "#ef4444",
+        "#8B5CF6",
+        "#EC4899",
+      ]
+      
+      const filledColors = [...colors]
+      for (let i = colors.length; i < categoriesCount; i++) {
+        filledColors.push(defaultColors[i % defaultColors.length])
+      }
+      return filledColors
+    }
+
+    return colors.slice(0, categoriesCount)
   }, [config])
 
   if (config.type === "kpi") {

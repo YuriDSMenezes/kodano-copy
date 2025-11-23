@@ -31,10 +31,10 @@ const CHART_TYPES: Array<{
 ]
 
 const DEFAULT_COLORS = [
-  "var(--dashboard-primary)",
-  "var(--dashboard-success)",
-  "var(--dashboard-warning)",
-  "var(--dashboard-error)",
+  "#00C8DC",
+  "#10b981",
+  "#f59e0b",
+  "#ef4444",
   "#8B5CF6",
   "#EC4899",
 ]

@@ -36,7 +36,7 @@ export function ChargebackWidget({
           showLegend={false}
           showGridLines={false}
           height={120}
-          colors={["(--dashboard-primary)"]}
+          colors={["#00C8DC"]}
         />
       </div>
     </MetricCard>
