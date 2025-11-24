@@ -1,7 +1,3 @@
-/**
- * Interface e implementação do adapter para fontes de dados
- * Permite fácil troca de implementação (Cube Cloud, outra API, etc)
- */
 
 import type {
   Cube,
@@ -146,10 +142,8 @@ export class CubeCloudAdapter implements DataSourceAdapter {
 
     const { data, annotation } = response
 
-    // Transformar dados
     const transformedData = this.transformResponseData(data, annotation)
 
-    // Extrair categorias dos metadados
     const categories = Object.keys(annotation.measures || {}).map((key) => {
       const meta = annotation.measures[key]
       return meta?.shortTitle || meta?.title || key
@@ -181,7 +175,6 @@ export class CubeCloudAdapter implements DataSourceAdapter {
     return data.map((row) => {
       const result: Record<string, unknown> = {}
 
-      // Determinar chave de nome (priorizar timeDimensions)
       let nameKey: string | null = null
       let nameValue: unknown = null
 
