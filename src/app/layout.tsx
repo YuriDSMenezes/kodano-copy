@@ -1,4 +1,5 @@
 import "./globals.css";
+import { QueryProvider } from "@/providers/query-provider";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="min-h-screen" suppressHydrationWarning>{children}</body>
+      <body className="min-h-screen" suppressHydrationWarning>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

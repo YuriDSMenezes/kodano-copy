@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select"
 import { DataSourceSelector } from "./data-source-selector"
+import { PresetSelector } from "./preset-selector"
 import { cn } from "@/lib/utils"
 import type {
   CustomChartType,
@@ -155,6 +156,7 @@ export function ChartBuilderDrawer({
   editingConfig,
 }: ChartBuilderDrawerProps) {
   const [showForm, setShowForm] = React.useState(false)
+  const [mode, setMode] = React.useState<"preset" | "custom">("custom")
 
   const form = useForm<ChartBuilderFormData>({
     defaultValues: editingConfig
@@ -192,6 +194,7 @@ export function ChartBuilderDrawer({
     if (!open) {
       reset()
       setShowForm(false)
+      setMode("custom")
     } else if (editingConfig) {
       reset({
         title: editingConfig.title,
@@ -203,6 +206,7 @@ export function ChartBuilderDrawer({
         range: editingConfig.range || "",
       })
       setShowForm(true)
+      setMode("custom")
     }
   }, [open, editingConfig, reset])
 
@@ -285,27 +289,65 @@ export function ChartBuilderDrawer({
     onOpenChange(false)
   }
 
+  const handlePresetSelect = (config: CustomChartConfig) => {
+    onSave(config)
+    onOpenChange(false)
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full sm:max-w-2xl overflow-y-auto p-4">
         <SheetTitle className="sr-only">
           {editingConfig ? "Editar Gráfico" : "Criar Novo Gráfico"}
         </SheetTitle>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-6">
-          <div className="space-y-4">
-            <Label>Selecione o tipo de gráfico</Label>
-            <div className="grid grid-cols-4 gap-3">
-              {CHART_TYPES.map((chart) => (
-                <ChartTypeCard
-                  key={chart.type}
-                  icon={chart.icon}
-                  label={chart.label}
-                  isSelected={watchedType === chart.type}
-                  onClick={() => handleChartTypeSelect(chart.type)}
-                />
-              ))}
-            </div>
+
+        {!editingConfig && (
+          <div className="mb-6 flex gap-2 border-b border-[var(--dashboard-border)]">
+            <button
+              type="button"
+              onClick={() => setMode("preset")}
+              className={cn(
+                "px-4 py-2 text-sm font-medium border-b-2 transition-colors",
+                mode === "preset"
+                  ? "border-[var(--dashboard-primary)] text-[var(--dashboard-primary)]"
+                  : "border-transparent text-[var(--dashboard-text-secondary)] hover:text-[var(--dashboard-text-primary)]"
+              )}
+            >
+              Gráficos Pré-montados
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("custom")}
+              className={cn(
+                "px-4 py-2 text-sm font-medium border-b-2 transition-colors",
+                mode === "custom"
+                  ? "border-[var(--dashboard-primary)] text-[var(--dashboard-primary)]"
+                  : "border-transparent text-[var(--dashboard-text-secondary)] hover:text-[var(--dashboard-text-primary)]"
+              )}
+            >
+              Criar Customizado
+            </button>
           </div>
+        )}
+
+        {mode === "preset" && !editingConfig ? (
+          <PresetSelector onSelectPreset={handlePresetSelect} />
+        ) : (
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-6">
+            <div className="space-y-4">
+              <Label>Selecione o tipo de gráfico</Label>
+              <div className="grid grid-cols-4 gap-3">
+                {CHART_TYPES.map((chart) => (
+                  <ChartTypeCard
+                    key={chart.type}
+                    icon={chart.icon}
+                    label={chart.label}
+                    isSelected={watchedType === chart.type}
+                    onClick={() => handleChartTypeSelect(chart.type)}
+                  />
+                ))}
+              </div>
+            </div>
 
           {showForm && (
             <div className="space-y-4">
@@ -379,7 +421,8 @@ export function ChartBuilderDrawer({
               </Button>
             </div>
           )}
-        </form>
+          </form>
+        )}
       </SheetContent>
     </Sheet>
   )

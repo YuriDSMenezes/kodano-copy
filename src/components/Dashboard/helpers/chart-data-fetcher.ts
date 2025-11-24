@@ -1,14 +1,13 @@
 import type { ChartQuery } from "@/types/dashboard"
-import { getDataBySource } from "@/mock/dashboard"
-import { transformCubeResponse, getCategoriesFromResponse, type CubeCloudResponse } from "@/lib/cube-cloud"
-import { convertToCubeQuery, fetchFromCubeCloud } from "@/lib/cube-cloud"
+import { buildQuery, buildQueryConfig } from "@/lib/data-sources/query-builder"
+import type { QueryResult } from "@/types/data-source"
 
 const USE_CUBE_CLOUD = process.env.NEXT_PUBLIC_USE_CUBE_CLOUD === "true"
 
 export type FetchedDataSource = {
   data: unknown[]
   categories?: string[]
-  cubeResponse?: CubeCloudResponse
+  queryResult?: QueryResult
 }
 
 export async function fetchDataFromSources(
@@ -36,6 +35,7 @@ export async function fetchDataFromSources(
       Array.from(queriesByCube.entries()).map(async ([cubeKey, cubeQueries]) => {
         try {
           const firstQuery = cubeQueries[0]
+          
           if (cubeQueries.length > 1 && firstQuery.cubeName && firstQuery.measureName) {
             const allMeasures = cubeQueries
               .map((q) => q.measureName)
@@ -45,58 +45,94 @@ export async function fetchDataFromSources(
               (firstQuery.cubeName === "customers" ? "customers.created_at" : 
                firstQuery.cubeName === "orders" ? "orders.created_at" : undefined)
 
-            const cubeQuery = convertToCubeQuery(firstQuery.dataSource, {
-              aggregation: firstQuery.aggregation,
+            const isTimeDimension = dimensionName?.includes("created_at") || 
+                                   dimensionName?.includes("date") ||
+                                   dimensionName?.includes("Date")
+
+            const queryConfig = buildQueryConfig({
+              measures: allMeasures,
+              dimensions: isTimeDimension ? undefined : dimensionName ? [dimensionName] : undefined,
+              timeDimensions: isTimeDimension && dimensionName ? [{
+                dimension: dimensionName,
+                granularity: "day",
+              }] : undefined,
               filters: firstQuery.filters,
-              groupBy: firstQuery.groupBy,
-              measureName: allMeasures[0],
-              dimensionName,
+              aggregation: firstQuery.aggregation,
             })
 
-            cubeQuery.measures = allMeasures
+            const dataQuery = buildQuery(queryConfig)
 
-            const cubeResponse = await fetchFromCubeCloud(cubeQuery)
-            const transformedData = transformCubeResponse(cubeResponse, firstQuery.dataSource)
-            const categories = getCategoriesFromResponse(cubeResponse)
+            const response = await fetch("/api/data-sources/query", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: dataQuery }),
+            })
 
-            dataBySource[cubeKey] = {
-              data: transformedData,
-              categories,
-              cubeResponse,
-            }
-
-            cubeQueries.forEach((query) => {
-              dataBySource[query.dataSource] = {
-                data: transformedData,
-                categories,
-                cubeResponse,
+            if (response.ok) {
+              const result: QueryResult = await response.json()
+              
+              dataBySource[cubeKey] = {
+                data: result.data,
+                categories: result.categories,
+                queryResult: result,
               }
-            })
+
+              cubeQueries.forEach((query) => {
+                dataBySource[query.dataSource] = {
+                  data: result.data,
+                  categories: result.categories,
+                  queryResult: result,
+                }
+              })
+            } else {
+              throw new Error("Failed to fetch query result")
+            }
           } else {
             await Promise.all(
               cubeQueries.map(async (query) => {
                 try {
-                  const cubeQuery = convertToCubeQuery(query.dataSource, {
-                    aggregation: query.aggregation,
+                  if (!query.measureName) {
+                    return null
+                  }
+
+                  const dimensionName = query.dimensionName
+                  const isTimeDimension = dimensionName?.includes("created_at") || 
+                                         dimensionName?.includes("date") ||
+                                         dimensionName?.includes("Date")
+
+                  const queryConfig = buildQueryConfig({
+                    measures: [query.measureName],
+                    dimensions: isTimeDimension ? undefined : dimensionName ? [dimensionName] : undefined,
+                    timeDimensions: isTimeDimension && dimensionName ? [{
+                      dimension: dimensionName,
+                      granularity: "day",
+                    }] : undefined,
                     filters: query.filters,
-                    groupBy: query.groupBy,
-                    measureName: query.measureName,
-                    dimensionName: query.dimensionName,
+                    aggregation: query.aggregation,
                   })
 
-                  const cubeResponse = await fetchFromCubeCloud(cubeQuery)
-                  const sourceData = transformCubeResponse(cubeResponse, query.dataSource)
-                  const categories = getCategoriesFromResponse(cubeResponse)
+                  const dataQuery = buildQuery(queryConfig)
 
-                  dataBySource[query.dataSource] = {
-                    data: sourceData,
-                    categories,
-                    cubeResponse,
+                  const response = await fetch("/api/data-sources/query", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: dataQuery }),
+                  })
+
+                  if (response.ok) {
+                    const result: QueryResult = await response.json()
+                    dataBySource[query.dataSource] = {
+                      data: result.data,
+                      categories: result.categories,
+                      queryResult: result,
+                    }
+                  } else {
+                    throw new Error("Failed to fetch query result")
                   }
                 } catch (error) {
-                  console.error(`Error fetching from Cube Cloud for ${query.dataSource}:`, error)
+                  console.error(`Error fetching from data source for ${query.dataSource}:`, error)
                   dataBySource[query.dataSource] = {
-                    data: getDataBySource(query.dataSource, query),
+                    data: [],
                   }
                 }
               })
@@ -106,7 +142,7 @@ export async function fetchDataFromSources(
           console.error(`Error processing cube ${cubeKey}:`, error)
           cubeQueries.forEach((query) => {
             dataBySource[query.dataSource] = {
-              data: getDataBySource(query.dataSource, query),
+              data: [],
             }
           })
         }
@@ -116,17 +152,13 @@ export async function fetchDataFromSources(
     await Promise.all(
       queries.map(async (query) => {
         try {
-          const sourceData = getDataBySource(query.dataSource, query)
-          dataBySource[query.dataSource] = {
-            data: sourceData,
-          }
+          dataBySource[query.dataSource] = { data: [], categories: [], queryResult: undefined }
         } catch (error) {
           console.error(`Error getting data for source ${query.dataSource}:`, error)
+          dataBySource[query.dataSource] = { data: [], categories: [], queryResult: undefined }
         }
       })
     )
   }
-
   return dataBySource
 }
-

@@ -3,7 +3,6 @@
 import * as React from "react"
 import { DashboardCard } from "./card"
 import { TremorChart } from "./Charts/tremor/tremor-chart"
-import { DynamicKPI } from "./dynamic-kpi"
 import type { CustomChartConfig } from "@/types/dashboard"
 import { processChartData } from "./helpers/chart-data-processor"
 import { extractCategories } from "./helpers/chart-categories"
@@ -84,9 +83,6 @@ export function DynamicChart({
     return colors.slice(0, categoriesCount)
   }, [config, finalCategories.length])
 
-  if (config.type === "kpi") {
-    return <DynamicKPI config={config as CustomChartConfig & { type: "kpi" }} />
-  }
 
   const renderChart = () => {
     if (chartData.length === 0) {

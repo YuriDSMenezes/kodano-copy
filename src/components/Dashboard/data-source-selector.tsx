@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import type { DataSource, ChartQuery, AggregationType } from "@/types/dashboard"
 import { cn } from "@/lib/utils"
-import type { CubeCloudCube } from "@/lib/cube-cloud"
+import type { Cube, Measure } from "@/types/data-source"
 
 const USE_CUBE_CLOUD = process.env.NEXT_PUBLIC_USE_CUBE_CLOUD === "true"
 
@@ -32,29 +33,31 @@ export function DataSourceSelector({
   onQueriesChange,
   className,
 }: DataSourceSelectorProps) {
-  const [cubeCloudCubes, setCubeCloudCubes] = React.useState<CubeCloudCube[]>([])
-  const [isLoadingCubes, setIsLoadingCubes] = React.useState(false)
-
-  React.useEffect(() => {
-    if (!USE_CUBE_CLOUD) return
-
-    async function loadCubes() {
-      setIsLoadingCubes(true)
-      try {
-        const response = await fetch("/api/cube-cloud/meta")
-        if (response.ok) {
-          const meta = await response.json()
-          setCubeCloudCubes(meta.cubes || [])
-        }
-      } catch (error) {
-        console.error("Error loading Cube Cloud cubes:", error)
-      } finally {
-        setIsLoadingCubes(false)
+  // Usar React Query para cache no cliente
+  const { data: cubes = [], isLoading: isLoadingCubes, isFetching } = useQuery<Cube[]>({
+    queryKey: ["cubes"],
+    queryFn: async () => {
+      console.log("[REACT QUERY] Fetching cubes from API (cache MISS)")
+      const response = await fetch("/api/data-sources/cubes")
+      if (!response.ok) {
+        throw new Error("Failed to fetch cubes")
       }
-    }
+      const data = await response.json()
+      const cubesData = data.cubes || []
+      console.log(`[REACT QUERY] Received ${cubesData.length} cubes`)
+      return cubesData
+    },
+    enabled: USE_CUBE_CLOUD,
+    staleTime: 5 * 60 * 1000, // Cache por 5 minutos
+    gcTime: 10 * 60 * 1000, // Manter em cache por 10 minutos
+  })
 
-    loadCubes()
-  }, [])
+  // Log quando usar cache
+  React.useEffect(() => {
+    if (!isFetching && cubes.length > 0) {
+      console.log(`[REACT QUERY] Using cached cubes (${cubes.length} cubes)`)
+    }
+  }, [isFetching, cubes.length])
 
   const handleSourceToggle = (source: DataSource, measureName?: string, cubeName?: string) => {
     if (selectedSources.includes(source)) {
@@ -82,8 +85,8 @@ export function DataSourceSelector({
   }
 
   const getSourceLabel = (source: DataSource, query?: ChartQuery): string => {
-    if (query?.measureName && cubeCloudCubes.length > 0) {
-      for (const cube of cubeCloudCubes) {
+    if (query?.measureName && cubes.length > 0) {
+      for (const cube of cubes) {
         const measure = cube.measures.find((m) => m.name === query.measureName)
         if (measure) {
           return measure.shortTitle || measure.title
@@ -106,7 +109,7 @@ export function DataSourceSelector({
                 Carregando cubos...
               </div>
             ) : (
-              cubeCloudCubes.map((cube) => (
+              cubes.map((cube) => (
                 <div key={cube.name} className="space-y-2 pl-4 border-l-2 border-[var(--dashboard-border)]">
                   <div className="text-sm font-medium text-[var(--dashboard-text-primary)]">
                     {cube.title}
