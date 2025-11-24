@@ -1,14 +1,7 @@
-/**
- * Configuração e factory para fontes de dados
- */
-
 import { createDataSourceAdapter, type DataSourceAdapter } from "@/lib/data-source-adapter"
 
 let adapterInstance: DataSourceAdapter | null = null
 
-/**
- * Obtém instância singleton do adapter
- */
 export function getDataSourceAdapter(): DataSourceAdapter {
   if (!adapterInstance) {
     const adapterType = (process.env.NEXT_PUBLIC_DATA_SOURCE_ADAPTER as "cube-cloud") || "cube-cloud"
@@ -20,9 +13,6 @@ export function getDataSourceAdapter(): DataSourceAdapter {
   return adapterInstance
 }
 
-/**
- * Reseta a instância do adapter (útil para testes)
- */
 export function resetDataSourceAdapter(): void {
   adapterInstance = null
 }
