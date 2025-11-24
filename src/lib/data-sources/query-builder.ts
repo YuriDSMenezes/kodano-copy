@@ -1,18 +1,10 @@
-/**
- * Módulo para construção de queries
- */
-
 import type { DataQuery, QueryConfig, ChartPreset } from "@/types/data-source"
 
-/**
- * Constrói uma DataQuery a partir de uma QueryConfig
- */
 export function buildQuery(config: QueryConfig): DataQuery {
   const query: DataQuery = {
     measures: config.measures,
   }
 
-  // Adicionar dimensions ou timeDimensions
   if (config.timeDimensions && config.timeDimensions.length > 0) {
     query.timeDimensions = config.timeDimensions.map((td) => ({
       dimension: td.dimension,
@@ -23,7 +15,6 @@ export function buildQuery(config: QueryConfig): DataQuery {
     query.dimensions = config.dimensions
   }
 
-  // Adicionar filtros
   if (config.filters && Object.keys(config.filters).length > 0) {
     query.filters = Object.entries(config.filters).map(([key, value]) => ({
       dimension: key,
@@ -32,24 +23,16 @@ export function buildQuery(config: QueryConfig): DataQuery {
     }))
   }
 
-  // Adicionar order e limit se necessário
   if (config.groupBy && config.groupBy.length > 0) {
-    // Se groupBy está definido, pode ser usado para ordenação
   }
 
   return query
 }
 
-/**
- * Constrói uma DataQuery a partir de um ChartPreset
- */
 export function buildQueryFromPreset(preset: ChartPreset): DataQuery {
   return buildQuery(preset.queryConfig)
 }
 
-/**
- * Constrói QueryConfig a partir de medidas e dimensões selecionadas
- */
 export function buildQueryConfig(params: {
   measures: string[]
   dimensions?: string[]
