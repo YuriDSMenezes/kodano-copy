@@ -2,15 +2,13 @@
 
 import * as React from "react"
 import { DashboardCard } from "./card"
-import { TremorBarChartComponent } from "./Charts/tremor/tremor-bar-chart"
-import { TremorLineChartComponent } from "./Charts/tremor/tremor-line-chart"
-import { TremorAreaChartComponent } from "./Charts/tremor/tremor-area-chart"
-import { TremorDonutChartComponent } from "./Charts/tremor/tremor-donut-chart"
+import { TremorChart } from "./Charts/tremor/tremor-chart"
 import { DynamicKPI } from "./dynamic-kpi"
 import type { CustomChartConfig } from "@/types/dashboard"
 import { processChartData } from "./helpers/chart-data-processor"
 import { extractCategories } from "./helpers/chart-categories"
 import { processDonutData } from "./helpers/chart-donut"
+import type { ChartDataItem } from "./helpers/types"
 
 type DynamicChartProps = {
   config: CustomChartConfig
@@ -23,19 +21,40 @@ export function DynamicChart({
   height,
   showTitle = true,
 }: DynamicChartProps) {
-  const chartData = React.useMemo(() => {
-    if (config.type === "kpi") {
-      return []
+  const [chartData, setChartData] = React.useState<ChartDataItem[]>([])
+  const [categories, setCategories] = React.useState<string[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
+
+  React.useEffect(() => {
+    async function loadData() {
+      if (config.type === "kpi") {
+        setIsLoading(false)
+        return
+      }
+
+      setIsLoading(true)
+      try {
+        const result = await processChartData(config)
+        setChartData(result.data)
+        setCategories(result.categories)
+      } catch (error) {
+        console.error("Error processing chart data:", error)
+        setChartData([])
+        setCategories([])
+      } finally {
+        setIsLoading(false)
+      }
     }
-    return processChartData(config)
+
+    loadData()
   }, [config])
 
-  const categories = React.useMemo(() => {
-    if (config.type === "kpi") {
-      return []
+  const finalCategories = React.useMemo(() => {
+    if (categories.length > 0) {
+      return categories
     }
     return extractCategories(config)
-  }, [config])
+  }, [categories, config])
 
   const normalizedColors = React.useMemo(() => {
     if (config.type === "kpi" || !config.style?.colors) {
@@ -43,7 +62,7 @@ export function DynamicChart({
     }
 
     const colors = config.style.colors
-    const categoriesCount = categories.length
+    const categoriesCount = finalCategories.length
 
     if (colors.length < categoriesCount) {
       const defaultColors = [
@@ -63,7 +82,7 @@ export function DynamicChart({
     }
 
     return colors.slice(0, categoriesCount)
-  }, [config])
+  }, [config, finalCategories.length])
 
   if (config.type === "kpi") {
     return <DynamicKPI config={config as CustomChartConfig & { type: "kpi" }} />
@@ -79,52 +98,32 @@ export function DynamicChart({
       )
     }
 
-    switch (config.type) {
-      case "bar":
-        return (
-          <TremorBarChartComponent
-            data={chartData}
-            index="name"
-            categories={categories}
-            colors={normalizedColors}
-            height={height}
-          />
-        )
-      case "line":
-        return (
-          <TremorLineChartComponent
-            data={chartData}
-            index="name"
-            categories={categories}
-            colors={normalizedColors}
-            height={height}
-          />
-        )
-      case "area":
-        return (
-          <TremorAreaChartComponent
-            data={chartData}
-            index="name"
-            categories={categories}
-            colors={normalizedColors}
-            height={height}
-          />
-        )
-      case "donut":
-        const donutData = processDonutData(chartData, categories)
-        return (
-          <TremorDonutChartComponent
-            data={donutData}
-            category="name"
-            value="value"
-            colors={normalizedColors}
-            height={height}
-          />
-        )
-      default:
-        console.warn("Unknown chart type:", config.type)
-        return null
+    if (config.type === "donut") {
+      const donutData = processDonutData(chartData, finalCategories)
+      return (
+        <TremorChart
+          type="donut"
+          data={donutData}
+          index="name"
+          categories={finalCategories}
+          colors={normalizedColors}
+          height={height}
+          category="name"
+          value="value"
+        />
+      )
     }
+
+    return (
+      <TremorChart
+        type={config.type}
+        data={chartData}
+        index="name"
+        categories={finalCategories}
+        colors={normalizedColors}
+        height={height}
+      />
+    )
   }
 
   const content = renderChart()

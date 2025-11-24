@@ -8,7 +8,6 @@ import { useTheme } from "@/hooks/use-theme"
 export function ThemeToggle() {
   const { theme, toggleTheme, mounted } = useTheme()
 
-  // Evitar renderização até que o tema seja carregado (prevenir mismatch)
   if (!mounted) {
     return (
       <Button

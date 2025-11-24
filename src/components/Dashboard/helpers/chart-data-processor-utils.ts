@@ -3,9 +3,9 @@ import type { ChartDataItem } from "./types"
 
 export function processSingleQueryData(
   query: ChartQuery,
-  sourceData: any[]
+  sourceData: unknown[]
 ): ChartDataItem[] {
-  return sourceData.map((item) => ({
+  return sourceData.map((item: unknown): ChartDataItem => ({
     name: item.name || item.date || item.category || String(item.id),
     [query.name]: item.value || item.amount || 0,
   }))

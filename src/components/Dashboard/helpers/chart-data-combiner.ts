@@ -3,15 +3,17 @@ import type { ChartDataItem } from "./types"
 
 export function collectAllIndexes(
   queries: ChartQuery[],
-  dataBySource: Record<string, any[]>
+  dataBySource: Record<string, unknown[]>
 ): Set<string> {
   const allIndexes = new Set<string>()
 
   queries.forEach((query) => {
     const sourceData = dataBySource[query.dataSource] || []
     sourceData.forEach((item) => {
-      const index = item.name || item.date || item.category || String(item.id)
-      allIndexes.add(index)
+      const index = (item as Record<string, unknown>).name || (item as Record<string, unknown>).date || (item as Record<string, unknown>).category || String((item as Record<string, unknown>).id)
+      if (index) {
+        allIndexes.add(String(index))
+      }
     })
   })
 
@@ -20,7 +22,7 @@ export function collectAllIndexes(
 
 export function combineMultipleQueriesData(
   queries: ChartQuery[],
-  dataBySource: Record<string, any[]>,
+  dataBySource: Record<string, unknown[]>,
   allIndexes: Set<string>
 ): ChartDataItem[] {
   const combinedData: Record<string, ChartDataItem> = {}
@@ -28,22 +30,46 @@ export function combineMultipleQueriesData(
   allIndexes.forEach((index) => {
     combinedData[index] = { name: index }
     queries.forEach((query) => {
-      combinedData[index][query.name] = 0
+      const sourceData = dataBySource[query.dataSource] || []
+      if (sourceData.length > 0) {
+        const firstItem = sourceData[0] as Record<string, unknown>
+        const dataKeys = Object.keys(firstItem).filter((k) => k !== "name")
+        
+        if (dataKeys.length === 1) {
+          combinedData[index][dataKeys[0]] = 0
+        } else {
+          combinedData[index][query.name] = 0
+        }
+      } else {
+        combinedData[index][query.name] = 0
+      }
     })
   })
 
   queries.forEach((query) => {
     const sourceData = dataBySource[query.dataSource] || []
     sourceData.forEach((item) => {
-      const index = item.name || item.date || item.category || String(item.id)
-      const value = item.value || item.amount || 0
-      if (combinedData[index]) {
-        combinedData[index][query.name] = value
-      }
+      const index = String((item as Record<string, unknown>).name || (item as Record<string, unknown>).date || (item as Record<string, unknown>).category || (item as Record<string, unknown>).id || "")
+      if (!index || !combinedData[index]) return
+
+      const itemKeys = Object.keys(item as Record<string, unknown>).filter((k) => k !== "name")
+      itemKeys.forEach((key) => {
+        const value = (item as Record<string, unknown>)[key]
+        const numValue = typeof value === "number" ? value : parseFloat(String(value || 0))
+        combinedData[index][key] = numValue
+      })
     })
   })
 
-  return Object.values(combinedData).sort((a, b) => {
+  const filteredData = Object.values(combinedData).filter((item) => {
+    const keys = Object.keys(item).filter((k) => k !== "name")
+    return keys.some((key) => {
+      const value = item[key]
+      return typeof value === "number" && value !== 0
+    })
+  })
+
+  return filteredData.sort((a, b) => {
     return String(a.name).localeCompare(String(b.name))
   })
 }

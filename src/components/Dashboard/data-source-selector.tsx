@@ -5,15 +5,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import type { DataSource, ChartQuery, AggregationType } from "@/types/dashboard"
 import { cn } from "@/lib/utils"
+import type { CubeCloudCube } from "@/lib/cube-cloud"
 
-const DATA_SOURCE_LABELS: Record<DataSource, string> = {
-  payout: "Payout",
-  chargeback: "Chargeback",
-  transactions: "Transações",
-  refunds: "Reembolsos",
-  approval_rate: "Taxa de Aprovação",
-  sales_by_payment_type: "Vendas por Tipo de Pagamento",
-}
+const USE_CUBE_CLOUD = process.env.NEXT_PUBLIC_USE_CUBE_CLOUD === "true"
 
 const AGGREGATION_LABELS: Record<AggregationType, string> = {
   sum: "Soma",
@@ -38,7 +32,31 @@ export function DataSourceSelector({
   onQueriesChange,
   className,
 }: DataSourceSelectorProps) {
-  const handleSourceToggle = (source: DataSource) => {
+  const [cubeCloudCubes, setCubeCloudCubes] = React.useState<CubeCloudCube[]>([])
+  const [isLoadingCubes, setIsLoadingCubes] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!USE_CUBE_CLOUD) return
+
+    async function loadCubes() {
+      setIsLoadingCubes(true)
+      try {
+        const response = await fetch("/api/cube-cloud/meta")
+        if (response.ok) {
+          const meta = await response.json()
+          setCubeCloudCubes(meta.cubes || [])
+        }
+      } catch (error) {
+        console.error("Error loading Cube Cloud cubes:", error)
+      } finally {
+        setIsLoadingCubes(false)
+      }
+    }
+
+    loadCubes()
+  }, [])
+
+  const handleSourceToggle = (source: DataSource, measureName?: string, cubeName?: string) => {
     if (selectedSources.includes(source)) {
       onSourcesChange(selectedSources.filter((s) => s !== source))
       onQueriesChange(queries.filter((q) => q.dataSource !== source))
@@ -47,9 +65,11 @@ export function DataSourceSelector({
       onQueriesChange([
         ...queries,
         {
-          name: `query_${source}`,
+          name: measureName || `query_${source}`,
           dataSource: source,
           aggregation: "sum",
+          measureName,
+          cubeName,
         },
       ])
     }
@@ -61,30 +81,63 @@ export function DataSourceSelector({
     onQueriesChange(newQueries)
   }
 
+  const getSourceLabel = (source: DataSource, query?: ChartQuery): string => {
+    if (query?.measureName && cubeCloudCubes.length > 0) {
+      for (const cube of cubeCloudCubes) {
+        const measure = cube.measures.find((m) => m.name === query.measureName)
+        if (measure) {
+          return measure.shortTitle || measure.title
+        }
+      }
+    }
+    
+    return source
+  }
+
   return (
     <div className={cn("space-y-4", className)}>
-      <div>
-        <Label className="text-sm font-semibold mb-2 block">
-          Fontes de Dados
-        </Label>
-        <div className="space-y-2">
-          {(Object.keys(DATA_SOURCE_LABELS) as DataSource[]).map((source) => (
-            <div key={source} className="flex items-center space-x-2">
-              <Checkbox
-                id={source}
-                checked={selectedSources.includes(source)}
-                onCheckedChange={() => handleSourceToggle(source)}
-              />
-              <Label
-                htmlFor={source}
-                className="text-sm font-normal cursor-pointer"
-              >
-                {DATA_SOURCE_LABELS[source]}
-              </Label>
-            </div>
-          ))}
-        </div>
-      </div>
+        {USE_CUBE_CLOUD && (
+          <div className="space-y-2">
+            <Label className="text-xs text-[var(--dashboard-text-secondary)] mb-2 block">
+              Fontes de Dados do Cube Cloud
+            </Label>
+            {isLoadingCubes ? (
+              <div className="text-sm text-[var(--dashboard-text-secondary)]">
+                Carregando cubos...
+              </div>
+            ) : (
+              cubeCloudCubes.map((cube) => (
+                <div key={cube.name} className="space-y-2 pl-4 border-l-2 border-[var(--dashboard-border)]">
+                  <div className="text-sm font-medium text-[var(--dashboard-text-primary)]">
+                    {cube.title}
+                  </div>
+                  <div className="space-y-1 pl-2">
+                    {cube.measures.map((measure) => {
+                      const measureId = `${cube.name}.${measure.name}`
+                      const isSelected = selectedSources.includes(measureId)
+                      
+                      return (
+                        <div key={measure.name} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={measureId}
+                            checked={isSelected}
+                            onCheckedChange={() => handleSourceToggle(measureId, measure.name, cube.name)}
+                          />
+                          <Label
+                            htmlFor={measureId}
+                            className="text-sm font-normal cursor-pointer"
+                          >
+                            {measure.shortTitle || measure.title}
+                          </Label>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
 
       {queries.length > 0 && (
         <div>
@@ -103,7 +156,7 @@ export function DataSourceSelector({
                       Query: {query.name}
                     </Label>
                     <div className="text-sm font-medium text-[var(--dashboard-text-primary)]">
-                      {DATA_SOURCE_LABELS[query.dataSource]}
+                      {getSourceLabel(query.dataSource, query)}
                     </div>
                   </div>
                   <div>

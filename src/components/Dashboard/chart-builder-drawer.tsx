@@ -17,6 +17,7 @@ import type {
   DataSource,
   KPIStatus,
 } from "@/types/dashboard"
+import { DEFAULT_HEX_COLORS } from "@/lib/chartUtils"
 
 const CHART_TYPES: Array<{
   type: CustomChartType
@@ -28,15 +29,6 @@ const CHART_TYPES: Array<{
   { type: "area", label: "Área", icon: AreaChart },
   { type: "donut", label: "Rosca", icon: PieChart },
   { type: "kpi", label: "KPI", icon: TrendingUp },
-]
-
-const DEFAULT_COLORS = [
-  "#00C8DC",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8B5CF6",
-  "#EC4899",
 ]
 
 type ChartBuilderFormData = {
@@ -180,7 +172,7 @@ export function ChartBuilderDrawer({
           type: "bar",
           dataSources: [],
           queries: [],
-          colors: [DEFAULT_COLORS[0]],
+          colors: [DEFAULT_HEX_COLORS[0]],
           status: "within",
           range: "",
         },
@@ -231,13 +223,26 @@ export function ChartBuilderDrawer({
     const sourcesToUse = isKPI ? sources.slice(0, 1) : sources
     const newQueries: ChartQuery[] = sourcesToUse.map((source) => {
       const existing = watchedQueries.find((q) => q.dataSource === source)
-      return (
-        existing || {
-          name: `query_${source}`,
+      if (existing) {
+        return existing
+      }
+      
+      if (source.includes(".")) {
+        const [cubeName, measureName] = source.split(".")
+        return {
+          name: measureName || source,
           dataSource: source,
           aggregation: "sum",
+          measureName: source,
+          cubeName,
         }
-      )
+      }
+      
+      return {
+        name: `query_${source}`,
+        dataSource: source,
+        aggregation: "sum",
+      }
     })
     setValue("queries", newQueries)
   }
@@ -363,7 +368,7 @@ export function ChartBuilderDrawer({
 
               {!isKPI && (
                 <ColorSelector
-                  colors={DEFAULT_COLORS}
+                  colors={Array.from(DEFAULT_HEX_COLORS) as string[]}
                   selectedColors={watchedColors}
                   onColorToggle={handleColorToggle}
                 />
