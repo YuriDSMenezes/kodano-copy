@@ -410,7 +410,7 @@ export function ChartBuilderDrawer({
 
               {!isKPI && (
                 <ColorSelector
-                  colors={Array.from(DEFAULT_HEX_COLORS) as string[]}
+                  colors={Array.from(DEFAULT_HEX_COLORS)}
                   selectedColors={watchedColors}
                   onColorToggle={handleColorToggle}
                 />

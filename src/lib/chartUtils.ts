@@ -1,32 +1,4 @@
-
 export type ColorUtility = "bg" | "stroke" | "fill" | "text"
-
-export const DEFAULT_HEX_COLORS = [
-  "#00C8DC",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8B5CF6",
-  "#EC4899",
-] as const
-
-export const HEX_TO_TREMOR_COLOR: Record<string, string> = {
-  "#00C8DC": "cyan",
-  "#10b981": "emerald",
-  "#f59e0b": "amber",
-  "#ef4444": "red",
-  "#8B5CF6": "violet",
-  "#EC4899": "pink",
-}
-
-export const TREMOR_COLOR_TO_HEX: Record<string, string> = {
-  cyan: "#00C8DC",
-  emerald: "#10b981",
-  amber: "#f59e0b",
-  red: "#ef4444",
-  violet: "#8B5CF6",
-  pink: "#EC4899",
-}
 
 export const chartColors = {
   blue: {
@@ -70,12 +42,6 @@ export const chartColors = {
     stroke: "stroke-pink-500",
     fill: "fill-pink-500",
     text: "text-pink-500",
-  },
-  red: {
-    bg: "bg-red-500",
-    stroke: "stroke-red-500",
-    fill: "fill-red-500",
-    text: "text-red-500",
   },
   lime: {
     bg: "bg-lime-500",
@@ -125,11 +91,6 @@ export const getColorClassName = (
   return chartColors[color]?.[type] ?? fallbackColor[type]
 }
 
-export const hexToTremorColor = (hex: string): string | null => {
-  return HEX_TO_TREMOR_COLOR[hex] || null
-}
-
-
 export const getYAxisDomain = (
   autoMinValue: boolean,
   minValue: number | undefined,
@@ -140,12 +101,11 @@ export const getYAxisDomain = (
   return [minDomain, maxDomain]
 }
 
-
 export function hasOnlyOneValueForKey(
-  array: Record<string, unknown>[],
+  array: any[],
   keyToCheck: string,
 ): boolean {
-  const val: unknown[] = []
+  const val: any[] = []
 
   for (const obj of array) {
     if (Object.prototype.hasOwnProperty.call(obj, keyToCheck)) {
@@ -157,4 +117,42 @@ export function hasOnlyOneValueForKey(
   }
 
   return true
+}
+
+const TAILWIND_COLOR_TO_HEX: Record<string, string> = {
+  "blue-500": "#3b82f6",
+  "emerald-500": "#10b981",
+  "violet-500": "#8b5cf6",
+  "amber-500": "#f59e0b",
+  "gray-500": "#6b7280",
+  "cyan-500": "#06b6d4",
+  "pink-500": "#ec4899",
+  "lime-500": "#84cc16",
+  "fuchsia-500": "#d946ef",
+}
+
+export const DEFAULT_HEX_COLORS: readonly string[] = AvailableChartColors.map((colorKey) => {
+  const bgClass = chartColors[colorKey].bg // ex: "bg-blue-500"
+  const colorName = bgClass.replace("bg-", "") // ex: "blue-500"
+  return TAILWIND_COLOR_TO_HEX[colorName] || "#6b7280" // fallback para gray
+}) as readonly string[]
+
+export function getTremorColorNames(hexColors: string[]): string[] {
+  const hexToTremorName: Record<string, string> = {
+    "#3b82f6": "blue",
+    "#10b981": "emerald",
+    "#8b5cf6": "violet",
+    "#f59e0b": "amber",
+    "#6b7280": "gray",
+    "#06b6d4": "cyan",
+    "#ec4899": "pink",
+    "#84cc16": "lime",
+    "#d946ef": "fuchsia",
+  }
+  
+  return hexColors.map((hex) => hexToTremorName[hex] || hex)
+}
+
+export function getDefaultHexColors(): string[] {
+  return Array.from(DEFAULT_HEX_COLORS)
 }

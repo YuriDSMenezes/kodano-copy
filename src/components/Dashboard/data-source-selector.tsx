@@ -33,29 +33,24 @@ export function DataSourceSelector({
   onQueriesChange,
   className,
 }: DataSourceSelectorProps) {
-  // Usar React Query para cache no cliente
   const { data: cubes = [], isLoading: isLoadingCubes, isFetching } = useQuery<Cube[]>({
     queryKey: ["cubes"],
     queryFn: async () => {
-      console.log("[REACT QUERY] Fetching cubes from API (cache MISS)")
       const response = await fetch("/api/data-sources/cubes")
       if (!response.ok) {
         throw new Error("Failed to fetch cubes")
       }
       const data = await response.json()
       const cubesData = data.cubes || []
-      console.log(`[REACT QUERY] Received ${cubesData.length} cubes`)
       return cubesData
     },
     enabled: USE_CUBE_CLOUD,
-    staleTime: 5 * 60 * 1000, // Cache por 5 minutos
-    gcTime: 10 * 60 * 1000, // Manter em cache por 10 minutos
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   })
 
-  // Log quando usar cache
   React.useEffect(() => {
     if (!isFetching && cubes.length > 0) {
-      console.log(`[REACT QUERY] Using cached cubes (${cubes.length} cubes)`)
     }
   }, [isFetching, cubes.length])
 

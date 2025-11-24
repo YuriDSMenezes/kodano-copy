@@ -4,7 +4,7 @@ import { BarChart, LineChart, AreaChart, DonutChart } from "@tremor/react"
 import { cn } from "@/lib/utils"
 import * as React from "react"
 import type { CustomChartType } from "@/types/dashboard"
-import { DEFAULT_HEX_COLORS } from "@/lib/chartUtils"
+import { chartColors, DEFAULT_HEX_COLORS, getTremorColorNames } from "@/lib/chartUtils"
 
 type TremorChartProps = {
   type: CustomChartType
@@ -42,18 +42,6 @@ export function TremorChart({
     return `chart-${crypto.randomUUID()}`
   }, [])
 
-  const chartColors = React.useMemo(() => {
-    if (!colors || colors.length === 0) {
-      return DEFAULT_HEX_COLORS.slice(0, categories.length)
-    }
-    
-    const filledColors = [...colors]
-    while (filledColors.length < categories.length) {
-      filledColors.push(DEFAULT_HEX_COLORS[filledColors.length % DEFAULT_HEX_COLORS.length])
-    }
-    
-    return filledColors.slice(0, categories.length)
-  }, [colors, categories.length])
 
   React.useEffect(() => {
     const styleId = `tremor-chart-colors-${chartId}`
@@ -66,53 +54,6 @@ export function TremorChart({
     }
 
     const cssRules: string[] = []
-
-    switch (type) {
-      case "bar":
-        chartColors.forEach((color, index) => {
-          cssRules.push(`
-            .${chartId} .recharts-bar-rectangle:nth-child(${categories.length}n+${index + 1}) {
-              fill: ${color} !important;
-            }
-          `)
-        })
-        break
-
-      case "line":
-        chartColors.forEach((color, index) => {
-          cssRules.push(`
-            .${chartId} .recharts-line:nth-of-type(${index + 1}) {
-              stroke: ${color} !important;
-            }
-            .${chartId} .recharts-line:nth-of-type(${index + 1}) .recharts-dot {
-              fill: ${color} !important;
-            }
-          `)
-        })
-        break
-
-      case "area":
-        chartColors.forEach((color, index) => {
-          cssRules.push(`
-            .${chartId} .recharts-area:nth-of-type(${index + 1}) {
-              fill: ${color} !important;
-              stroke: ${color} !important;
-            }
-          `)
-        })
-        break
-
-      case "donut":
-        chartColors.forEach((color, index) => {
-          cssRules.push(`
-            .${chartId} .recharts-sector:nth-of-type(${index + 1}) {
-              fill: ${color} !important;
-            }
-          `)
-        })
-        break
-    }
-
     styleElement.textContent = cssRules.join("\n")
 
     return () => {
@@ -145,11 +86,19 @@ export function TremorChart({
     }
   }
 
+  const chartColorsForTremor = React.useMemo(() => {
+    if (!colors || colors.length === 0) {
+      return getTremorColorNames(Array.from(DEFAULT_HEX_COLORS.slice(0, categories.length)))
+    }
+    
+    return getTremorColorNames(colors)
+  }, [colors, categories.length])
+
   const commonProps = {
     data,
     index,
     categories: type === "donut" ? [] : categories,
-    colors: chartColors,
+    colors: chartColorsForTremor,
     showLegend: type === "donut" ? false : showLegend,
     showGridLines: type === "donut" ? false : showGridLines,
     valueFormatter,
@@ -169,9 +118,14 @@ export function TremorChart({
       )
     
     case "line":
+      console.log(data, '### data')
       return (
         <div className={containerClassName} style={containerStyle}>
-          <LineChart {...commonProps} />
+           <LineChart 
+           connectNulls={true}
+           curveType="linear"
+              {...commonProps}
+            />
         </div>
       )
     
@@ -189,7 +143,7 @@ export function TremorChart({
             data={data}
             category={category!}
             index={value!}
-            colors={chartColors}
+            colors={chartColorsForTremor}
             valueFormatter={valueFormatter}
             className="h-full w-full"
           />

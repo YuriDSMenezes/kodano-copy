@@ -34,13 +34,37 @@ export async function processChartData(
   
   if (processedData.length > 0) {
     const firstItem = processedData[0] as Record<string, unknown>
-    const dataKeys = Object.keys(firstItem).filter((k) => k !== "name")
-    dataKeys.forEach((key) => categoriesSet.add(key))
+    const dataKeys = Object.keys(firstItem).filter((k) => k !== "name" && k !== "date")
+    
+    const formattedCategories = new Set<string>()
+    const cubeCategories = new Set<string>()
+    
+    dataKeys.forEach((key) => {
+      if (key.includes(".")) {
+        cubeCategories.add(key)
+      } else {
+        formattedCategories.add(key)
+      }
+    })
+    
+    if (formattedCategories.size > 0) {
+      formattedCategories.forEach((cat) => categoriesSet.add(cat))
+    } else {
+      cubeCategories.forEach((cat) => categoriesSet.add(cat))
+    }
   } else {
     config.queries.forEach((query) => {
       const sourceData = dataBySource[query.dataSource]
       if (sourceData?.categories && sourceData.categories.length > 0) {
-        sourceData.categories.forEach((cat) => categoriesSet.add(cat))
+        sourceData.categories.forEach((cat) => {
+          if (!cat.includes(".")) {
+            categoriesSet.add(cat)
+          }
+        })
+        
+        if (categoriesSet.size === 0) {
+          sourceData.categories.forEach((cat) => categoriesSet.add(cat))
+        }
       } else {
         categoriesSet.add(query.name)
       }

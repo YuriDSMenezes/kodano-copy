@@ -8,6 +8,7 @@ import { processChartData } from "./helpers/chart-data-processor"
 import { extractCategories } from "./helpers/chart-categories"
 import { processDonutData } from "./helpers/chart-donut"
 import type { ChartDataItem } from "./helpers/types"
+import { DEFAULT_HEX_COLORS } from "@/lib/chartUtils"
 
 type DynamicChartProps = {
   config: CustomChartConfig
@@ -50,6 +51,11 @@ export function DynamicChart({
 
   const finalCategories = React.useMemo(() => {
     if (categories.length > 0) {
+      const formatted = categories.filter((cat) => !cat.includes("."))
+      
+      if (formatted.length > 0) {
+        return formatted
+      }
       return categories
     }
     return extractCategories(config)
@@ -64,25 +70,15 @@ export function DynamicChart({
     const categoriesCount = finalCategories.length
 
     if (colors.length < categoriesCount) {
-      const defaultColors = [
-        "#00C8DC",
-        "#10b981",
-        "#f59e0b",
-        "#ef4444",
-        "#8B5CF6",
-        "#EC4899",
-      ]
-      
       const filledColors = [...colors]
       for (let i = colors.length; i < categoriesCount; i++) {
-        filledColors.push(defaultColors[i % defaultColors.length])
+        filledColors.push(DEFAULT_HEX_COLORS[i % DEFAULT_HEX_COLORS.length])
       }
-      return filledColors
+      return filledColors.filter((color) => color)
     }
 
     return colors.slice(0, categoriesCount)
   }, [config, finalCategories.length])
-
 
   const renderChart = () => {
     if (chartData.length === 0) {
@@ -114,7 +110,7 @@ export function DynamicChart({
       <TremorChart
         type={config.type}
         data={chartData}
-        index="name"
+        index="date"
         categories={finalCategories}
         colors={normalizedColors}
         height={height}

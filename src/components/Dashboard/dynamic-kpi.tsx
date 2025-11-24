@@ -23,7 +23,6 @@ export function DynamicKPI({ config }: DynamicKPIProps) {
         return "0"
       }
 
-      // Calcular valor baseado na agregação
       const values = sourceData.map((item) => item.value || item.amount || 0)
 
       switch (query.aggregation || "sum") {
@@ -48,7 +47,6 @@ export function DynamicKPI({ config }: DynamicKPIProps) {
     }
   }, [config.queries])
 
-  // Status deve vir da configuração do KPI
   const status = (config as any).status || "within"
   const range = (config as any).range
 

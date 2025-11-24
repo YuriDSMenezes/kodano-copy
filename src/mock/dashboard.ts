@@ -92,58 +92,170 @@ export interface DashboardData {
   chargebackChartData: Array<{ name: string; value: number }>
 }
 
+function generateDateRange(days: number = 30): string[] {
+  const dates: string[] = []
+  const today = new Date()
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date(today)
+    date.setDate(date.getDate() - i)
+    dates.push(date.toISOString().split('T')[0])
+  }
+  return dates
+}
+
+function generateMonthlyData(): Array<{ name: string; value: number; date: string }> {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  const currentMonth = new Date().getMonth()
+  const data: Array<{ name: string; value: number; date: string }> = []
+  
+  for (let i = 5; i >= 0; i--) {
+    const monthIndex = (currentMonth - i + 12) % 12
+    const date = new Date()
+    date.setMonth(currentMonth - i)
+    data.push({
+      name: months[monthIndex],
+      value: Math.floor(Math.random() * 50000) + 80000,
+      date: date.toISOString().split('T')[0]
+    })
+  }
+  
+  return data
+}
+
 export function getDataBySource(
   source: DataSource,
-  query?: { filters?: Record<string, any>; aggregation?: string }
-): Array<Record<string, any>> {
+  query?: { filters?: Record<string, unknown>; aggregation?: string }
+): Array<Record<string, unknown>> {
+  if (source.includes(".")) {
+    const [cubeName, measureName] = source.split(".")
+    
+    if (cubeName === "orders") {
+      if (measureName === "count") {
+        const transactionData = generateMonthlyData()
+        return transactionData.map((item) => ({
+          name: item.name,
+          value: item.value,
+          date: item.date,
+          "orders.count": item.value,
+        }))
+      }
+      
+      if (measureName === "line_items_sum_price") {
+        const payoutDates = generateDateRange(30)
+        return payoutDates.map((date) => {
+          const dateObj = new Date(date)
+          return {
+            name: `${dateObj.toLocaleDateString("pt-BR", {
+              day: "2-digit",
+              month: "short",
+            })}`,
+            value: Math.floor(Math.random() * 50000) + 20000,
+            date: date,
+            "orders.line_items_sum_price": Math.floor(Math.random() * 50000) + 20000,
+          }
+        })
+      }
+      
+      if (measureName === "completed_count") {
+        const chargebackData = generateMonthlyData()
+        return chargebackData.map((item) => ({
+          name: item.name,
+          value: item.value,
+          date: item.date,
+          "orders.completed_count": item.value,
+        }))
+      }
+      
+      if (measureName === "completed_percentage") {
+        const approvalData = generateMonthlyData()
+        return approvalData.map((item) => ({
+          name: item.name,
+          value: 95 + Math.random() * 3,
+          date: item.date,
+          "orders.completed_percentage": 95 + Math.random() * 3,
+        }))
+      }
+    }
+    
+    return []
+  }
+  
   switch (source) {
     case "payout":
-      return mockDashboardData.payouts.map((payout) => {
-        const date = new Date(payout.date)
+      const payoutDates = generateDateRange(30)
+      return payoutDates.map((date, index) => {
+        const dateObj = new Date(date)
         return {
-          name: `${date.toLocaleDateString("pt-BR", {
+          name: `${dateObj.toLocaleDateString("pt-BR", {
             day: "2-digit",
             month: "short",
           })}`,
-          value: payout.amount,
-          date: payout.date,
+          value: Math.floor(Math.random() * 50000) + 20000,
+          date: date,
+          "orders.line_items_sum_price": Math.floor(Math.random() * 50000) + 20000,
         }
       })
+      
     case "chargeback":
-      return mockDashboardData.chargebackChartData.map((item) => ({
+      const chargebackData = generateMonthlyData()
+      return chargebackData.map((item) => ({
         name: item.name,
-        value: item.value,
+        value: Math.floor(item.value * 0.025),
+        date: item.date,
+        "orders.completed_count": item.value,
       }))
+      
     case "transactions":
-      return mockDashboardData.transactionChartData.map((item) => ({
+      const transactionData = generateMonthlyData()
+      return transactionData.map((item) => ({
         name: item.name,
         value: item.value,
+        date: item.date,
+        "orders.count": item.value,
       }))
+      
     case "refunds":
-      return [
-        { name: "Jan", value: 1200 },
-        { name: "Feb", value: 1500 },
-        { name: "Mar", value: 1800 },
-        { name: "Apr", value: 1400 },
-        { name: "May", value: 1600 },
-        { name: "Jun", value: 1700 },
-      ]
+      const refundData = generateMonthlyData()
+      return refundData.map((item) => ({
+        name: item.name,
+        value: Math.floor(item.value * 0.08),
+        date: item.date,
+        "orders.count": item.value,
+      }))
+      
     case "approval_rate":
-      return [
-        { name: "Jan", value: 95.5 },
-        { name: "Feb", value: 96.2 },
-        { name: "Mar", value: 95.8 },
-        { name: "Apr", value: 97.1 },
-        { name: "May", value: 96.5 },
-        { name: "Jun", value: 97.3 },
-      ]
+      const approvalData = generateMonthlyData()
+      return approvalData.map((item) => ({
+        name: item.name,
+        value: 95 + Math.random() * 3,
+        date: item.date,
+        "orders.completed_percentage": 95 + Math.random() * 3,
+      }))
+      
     case "sales_by_payment_type":
       return [
-        { name: "Cartão de Crédito", value: 45000 },
-        { name: "PIX", value: 32000 },
-        { name: "Boleto", value: 15000 },
-        { name: "Cartão de Débito", value: 12000 },
+        { 
+          name: "Cartão de Crédito", 
+          value: 45000,
+          "orders.line_items_sum_price": 45000,
+        },
+        { 
+          name: "PIX", 
+          value: 32000,
+          "orders.line_items_sum_price": 32000,
+        },
+        { 
+          name: "Boleto", 
+          value: 15000,
+          "orders.line_items_sum_price": 15000,
+        },
+        { 
+          name: "Cartão de Débito", 
+          value: 12000,
+          "orders.line_items_sum_price": 12000,
+        },
       ]
+      
     default:
       return []
   }
@@ -281,21 +393,10 @@ export const mockDashboardData: DashboardData = {
       merchant: "Loja XYZ",
     },
   ],
-  transactionChartData: [
-    { name: "Jan", value: 98000 },
-    { name: "Feb", value: 105000 },
-    { name: "Mar", value: 112000 },
-    { name: "Apr", value: 118000 },
-    { name: "May", value: 120000 },
-    { name: "Jun", value: 125430 },
-  ],
-  chargebackChartData: [
-    { name: "Jan", value: 3800 },
-    { name: "Feb", value: 3650 },
-    { name: "Mar", value: 3520 },
-    { name: "Apr", value: 3400 },
-    { name: "May", value: 3450 },
-    { name: "Jun", value: 3420 },
-  ],
+  transactionChartData: generateMonthlyData().map(item => ({ name: item.name, value: item.value })),
+  chargebackChartData: generateMonthlyData().map(item => ({ 
+    name: item.name, 
+    value: Math.floor(item.value * 0.025) 
+  })),
 }
 

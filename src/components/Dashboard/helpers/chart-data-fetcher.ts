@@ -1,6 +1,7 @@
 import type { ChartQuery } from "@/types/dashboard"
 import { buildQuery, buildQueryConfig } from "@/lib/data-sources/query-builder"
 import type { QueryResult } from "@/types/data-source"
+import { getDataBySource } from "@/mock/dashboard"
 
 const USE_CUBE_CLOUD = process.env.NEXT_PUBLIC_USE_CUBE_CLOUD === "true"
 
@@ -131,8 +132,9 @@ export async function fetchDataFromSources(
                   }
                 } catch (error) {
                   console.error(`Error fetching from data source for ${query.dataSource}:`, error)
+                  const fallbackData = getDataBySource(query.dataSource, query)
                   dataBySource[query.dataSource] = {
-                    data: [],
+                    data: fallbackData,
                   }
                 }
               })
@@ -152,10 +154,15 @@ export async function fetchDataFromSources(
     await Promise.all(
       queries.map(async (query) => {
         try {
-          dataBySource[query.dataSource] = { data: [], categories: [], queryResult: undefined }
+          const sourceData = getDataBySource(query.dataSource, query)
+          dataBySource[query.dataSource] = {
+            data: sourceData,
+          }
         } catch (error) {
           console.error(`Error getting data for source ${query.dataSource}:`, error)
-          dataBySource[query.dataSource] = { data: [], categories: [], queryResult: undefined }
+          dataBySource[query.dataSource] = {
+            data: [],
+          }
         }
       })
     )
