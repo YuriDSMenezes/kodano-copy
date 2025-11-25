@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { type ColumnConfig } from "../../../hooks/useColumns";
-import type { User } from "../../../mock/user";
+import { type ColumnConfig } from "../../../../hooks/useColumns";
+import type { User } from "../../../../mock/user";
 
 type UseUsersColumnsOptions = {
   onEdit?: (user: User) => void;
