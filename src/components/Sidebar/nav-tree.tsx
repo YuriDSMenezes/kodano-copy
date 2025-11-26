@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { ChevronRight, type LucideIcon } from "lucide-react"
 
 import {
@@ -61,9 +62,9 @@ function TreeItem({ node }: { node: NavNode }) {
                 <SidebarComponent.MenuSubItem key={sub.title}>
                   {sub.url ? (
                     <SidebarComponent.MenuSubButton asChild>
-                      <a href={sub.url}>
+                      <Link href={sub.url}>
                         <span>{sub.title}</span>
-                      </a>
+                      </Link>
                     </SidebarComponent.MenuSubButton>
                   ) : (
                     <SidebarComponent.MenuSubButton>
@@ -82,14 +83,14 @@ function TreeItem({ node }: { node: NavNode }) {
   return (
     <SidebarComponent.MenuItem>
       {node.url ? (
-        <SidebarComponent.MenuButton asChild tooltip={node.title}>
-          <a href={node.url}>
+        <SidebarComponent.MenuButton asChild tooltip={node.title} isActive={node.isActive}>
+          <Link href={node.url}>
             {Icon ? <Icon /> : null}
             <span>{node.title}</span>
-          </a>
+          </Link>
         </SidebarComponent.MenuButton>
       ) : (
-        <SidebarComponent.MenuButton tooltip={node.title}>
+        <SidebarComponent.MenuButton tooltip={node.title} isActive={node.isActive}>
           {Icon ? <Icon /> : null}
           <span>{node.title}</span>
         </SidebarComponent.MenuButton>

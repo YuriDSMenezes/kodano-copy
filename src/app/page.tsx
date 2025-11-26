@@ -1,8 +1,12 @@
-export default function Page() {
-  return (
-    <main>
-      <h1 className="text-xl font-semibold">Gateway Front</h1>
-      <p className="text-gray-600">Bem-vindo.</p>
-    </main>
-  );
+import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
+
+export default async function Page() {
+  const { userId } = await auth();
+
+  if (userId) {
+    redirect("/dashboard");
+  }
+
+  redirect("/sign-in");
 }

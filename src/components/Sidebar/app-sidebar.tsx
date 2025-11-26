@@ -1,75 +1,37 @@
 "use client"
 
 import * as React from "react"
-import {
-  GalleryVerticalEnd,
-  Home,
-  SquareTerminal,
-  UserPlus,
-} from "lucide-react"
-
-import { TeamSwitcher } from "@/components/Sidebar/team-switcher"
+import { CompanySidebarMenu } from "@/components/organization/company-sidebar-menu"
 import { NavUser } from "@/components/Sidebar/nav-user"
 import { SidebarComponent } from "@/components/ui/sidebar"
-import { NavTree, type NavGroup } from "./nav-tree"
-
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-  ],
-  navMain: [
-    {
-      title: "Dashboard",
-      url: "/dashboard",
-      icon: Home,
-      isActive: true,
-    },
-    {
-      title: "Users",
-      url: "#",
-      icon: SquareTerminal,
-      isActive: true,
-      items: [
-        { title: "Lista", url: "/Users" },
-      ],
-    },
-  ],
-  projects: []
-}
+import { MenuItems } from "@/components/sidebar/menu-items"
+import { useUser } from "@clerk/nextjs"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof SidebarComponent>) {
-  const groups: NavGroup[] = [
-    {
-      label: "Home",
-      items: data.navMain.map((i) => ({
-        title: i.title,
-        url: i.url,
-        icon: i.icon,
-        isActive: i.isActive,
-        items: i.items?.map((s) => ({ title: s.title, url: s.url })),
-      })),
-    },
-  ]
+  const { user } = useUser();
+
+  const userData = user
+    ? {
+        name: user.fullName || user.firstName || user.emailAddresses[0]?.emailAddress || "Usuário",
+        email: user.emailAddresses[0]?.emailAddress || "",
+        avatar: user.imageUrl || "",
+      }
+    : {
+        name: "Usuário",
+        email: "",
+        avatar: "",
+      };
 
   return (
     <SidebarComponent collapsible="icon" {...props}>
       <SidebarComponent.Header>
-        <TeamSwitcher teams={data.teams} />
+        <CompanySidebarMenu />
       </SidebarComponent.Header>
       <SidebarComponent.Content>
-        <NavTree groups={groups} />
+        <MenuItems />
       </SidebarComponent.Content>
       <SidebarComponent.Footer>
-        <NavUser user={data.user} />
+        <NavUser user={userData} />
       </SidebarComponent.Footer>
       <SidebarComponent.Rail />
     </SidebarComponent>
