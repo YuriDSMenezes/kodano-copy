@@ -1,26 +1,63 @@
+"use client";
+
+import { useOrganization } from "@clerk/nextjs";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
-import { auth } from "@clerk/nextjs/server";
+import { Loader2 } from "lucide-react";
+import { CompanyListPage } from "@/components/organization/company-list-page";
+import { usePathname } from "next/navigation";
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // O middleware já protege esta rota, mas verificamos aqui também para garantir
-  const { userId } = await auth();
+  const { organization, isLoaded } = useOrganization();
+  const pathname = usePathname();
 
-  if (!userId) {
-    // Redirecionamento será feito pelo middleware, mas garantimos que não renderizamos nada
-    return null;
+  if (pathname === "/empresas") {
+    return (
+      <div>
+        <Header />
+        <div className="flex">
+          <Sidebar />
+          <main className="flex-1">{children}</main>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-[#00C8DC]" />
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!organization) {
+    return (
+      <div>
+        <Header />
+        <div className="flex">
+          <Sidebar />
+          <main className="flex-1">
+            <CompanyListPage />
+          </main>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div>
       <Header />
       <div className="flex">
-      <Sidebar />
-      <main className="flex-1">{children}</main>
+        <Sidebar />
+        <main className="flex-1">{children}</main>
       </div>
     </div>
   );

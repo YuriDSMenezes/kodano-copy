@@ -5,6 +5,7 @@ import { useClerk } from "@clerk/nextjs";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "../Dashboard/theme-toggle";
+import { OrganizationSwitcher } from "../organization/organization-switcher";
 
 export function Header() {
   const router = useRouter();
@@ -19,6 +20,7 @@ export function Header() {
     <header className="h-14 border-b px-4 flex items-center justify-between">
       <Link href="/" className="font-semibold pl-14">Gateway Front</Link>
       <div className="flex items-center gap-2">
+        <OrganizationSwitcher />
         <ThemeToggle />
         <Button
           variant="ghost"

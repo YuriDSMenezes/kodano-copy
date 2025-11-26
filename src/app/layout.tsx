@@ -1,6 +1,7 @@
 import "./globals.css";
 import { QueryProvider } from "@/providers/query-provider";
 import { AuthProvider } from "@/providers/clerk-provider";
+import { OrganizationProvider } from "@/providers/organization-provider";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen" suppressHydrationWarning>
         <AuthProvider>
-        <QueryProvider>{children}</QueryProvider>
+          <OrganizationProvider>
+            <QueryProvider>{children}</QueryProvider>
+          </OrganizationProvider>
         </AuthProvider>
       </body>
     </html>

@@ -4,20 +4,19 @@ import { useEffect } from "react";
 import { LoginForm } from "@/components/auth/login-form";
 import { MfaForm } from "@/components/auth/mfa-form";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 import { AuthProvider, useAuthContext } from "@/providers/auth-context";
-import { useAuth } from "@/hooks/use-auth";
 
 function SignInContent() {
   const router = useRouter();
   const { state } = useAuthContext();
- const { userData, isLoaded } = useAuth();
+  const { isLoaded, userId } = useAuth();
+
   useEffect(() => {
-    console.log(isLoaded);
-    console.log(userData);
-    if(isLoaded && userData) {
-      router.push("/dashboard");
+    if (isLoaded && userId) {
+      router.push("/select-organization");
     }
-  }, [state, isLoaded, userData, router]);
+  }, [isLoaded, userId, router]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F5F7F8] px-4 dark:bg-background">

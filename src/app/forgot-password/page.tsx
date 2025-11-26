@@ -8,7 +8,6 @@ export default function ForgotPasswordPage() {
           <h1 className="text-3xl font-bold text-[#25313F] dark:text-foreground">
             Kodano
           </h1>
-          <p className="mt-2 text-muted-foreground">Recupere sua senha</p>
         </div>
         <ForgotPasswordForm />
       </div>

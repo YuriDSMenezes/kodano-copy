@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePasswordReset } from "@/hooks/use-password-reset";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 const forgotPasswordSchema = z.object({
   email: z
@@ -53,7 +54,11 @@ export function ForgotPasswordForm() {
 
   if (state.success && state.emailSent) {
     return (
-      <div className="w-full space-y-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Redefinir senha</CardTitle>
+        </CardHeader>
+        <CardContent>
         <div className="rounded-md bg-green-500/10 border border-green-500/20 p-4 text-green-700 dark:text-green-300 text-sm">
           {state.message}
         </div>
@@ -128,22 +133,26 @@ export function ForgotPasswordForm() {
           </Button>
         </form>
 
-        <div className="text-center">
+        <div className="text-center mt-4">
           <Link
             href="/sign-in"
             className="text-sm text-[#00C8DC] hover:text-[#00aec0] transition-colors"
           >
-            Voltar para login
+            Voltar para o login
           </Link>
         </div>
-      </div>
+      </CardContent>
+      </Card>
     );
   }
 
-  // Se resetou com sucesso (não é mais emailSent)
   if (state.success && !state.emailSent) {
     return (
-      <div className="w-full space-y-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Redefinir senha</CardTitle>
+        </CardHeader>
+        <CardContent>
         <div className="rounded-md bg-green-500/10 border border-green-500/20 p-4 text-green-700 dark:text-green-300 text-sm">
           {state.message}
         </div>
@@ -152,13 +161,17 @@ export function ForgotPasswordForm() {
             Ir para login
           </Button>
         </Link>
-      </div>
+      </CardContent>
+      </Card>
     );
   }
 
-  // Formulário inicial para solicitar reset
   return (
-    <div className="w-full space-y-4">
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>Redefinir senha</CardTitle>
+      </CardHeader>
+      <CardContent>
       <form onSubmit={forgotPasswordForm.handleSubmit(onSubmitEmail)} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">E-mail</Label>
@@ -193,15 +206,16 @@ export function ForgotPasswordForm() {
         </Button>
       </form>
 
-      <div className="text-center">
+      <div className="text-center mt-4">
         <Link
           href="/sign-in"
           className="text-sm text-[#00C8DC] hover:text-[#00aec0] transition-colors"
         >
-          Voltar para login
+          Voltar para o login
         </Link>
       </div>
-    </div>
+      </CardContent>
+      </Card>
   );
 }
 

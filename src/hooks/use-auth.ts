@@ -15,7 +15,7 @@ export type AuthState = {
   needsEmailVerification: boolean;
   needsMfa: boolean;
   emailToVerify: string;
-  userData: User | null;
+  userData: any | null;
 };
 
 export function useAuth() {
@@ -50,7 +50,7 @@ export function useAuth() {
         password,   
       });
 
-      if (result.status === "needs_email_verification") {
+      if (result.status === "needs_email_verification" as any) {
         setState({
           isLoading: false,
           error: null,
@@ -76,7 +76,9 @@ export function useAuth() {
 
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
+        
         router.push("/dashboard");
+        
         setState({
           isLoading: false,
           error: null,
@@ -93,8 +95,8 @@ export function useAuth() {
         message: "Erro ao fazer login. Tente novamente.",
       };
 
-      if (err.errors) {
-        const clerkError = err.errors[0];
+      if (err && typeof err === "object" && "errors" in err) {
+        const clerkError = (err as any).errors[0];
 
         if (clerkError?.code === "form_identifier_not_found") {
           error = {
