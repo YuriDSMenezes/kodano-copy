@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
+import { ChartBarInteractive } from "@/components/graphs/bar-interactive"
 
 export type TransactionType = "deposit" | "withdrawal"
 
@@ -263,6 +264,9 @@ export function AccountMovements({
 
   return (
     <div className="w-full space-y-6">
+      <div>
+        <ChartBarInteractive />
+      </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-[#25313F] dark:text-[#FFFFFF]">
           Movimentações da conta

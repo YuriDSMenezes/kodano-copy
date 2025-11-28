@@ -6,8 +6,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BalanceCards } from "./components/balance-cards"
 import { ExtractTableWithMock } from "./components/extract-table-mock"
 import { SettlementsPage } from "./components/settlements-page"
+import { WithdrawalsPage } from "./components/withdrawals-page"
 import { useExtract } from "@/hooks/use-extract"
 import { FileText, Calendar, ArrowDown, ArrowUp } from "lucide-react"
+import { AccountMovements } from "./components/account-movements"
 
 export default function FinancialPage() {
   const { filters } = useExtract()
@@ -21,6 +23,10 @@ export default function FinancialPage() {
       <Tabs orientation="vertical" defaultValue="overview" className="space-y-0">
         <div className="w-full overflow-x-auto py-4">
           <TabsList>
+            <TabsTrigger value="movimentations">
+              <FileText className="h-4 w-4 mr-2" />
+              Movimentações
+            </TabsTrigger>
             <TabsTrigger value="overview">
               <FileText className="h-4 w-4 mr-2" />
               Extrato
@@ -39,6 +45,9 @@ export default function FinancialPage() {
             </TabsTrigger>
           </TabsList>
         </div>
+        <TabsContent value="movimentations" className="space-y-4">
+          <AccountMovements />
+        </TabsContent>
         <TabsContent value="overview" className="space-y-4">
           <BalanceCards />
           <Card className="space-y-4 p-4">
@@ -47,6 +56,9 @@ export default function FinancialPage() {
         </TabsContent>
         <TabsContent value="analytics" className="space-y-4">
           <SettlementsPage />
+        </TabsContent>
+        <TabsContent value="reports" className="space-y-4">
+          <WithdrawalsPage />
         </TabsContent>
       </Tabs>
     </div>

@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button"
 import {
   CheckCircle2,
   Clock,
-  Calendar,
   Download,
   ExternalLink,
 } from "lucide-react"
@@ -29,7 +28,6 @@ import {
 import { getMockSettlementDetails } from "@/lib/settlement-mock"
 import type { SettlementDetails } from "@/types/settlement"
 import Link from "next/link"
-import { Separator } from "@/components/ui/separator"
 
 interface SettlementDetailsModalProps {
   settlementId: string
