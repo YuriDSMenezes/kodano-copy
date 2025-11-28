@@ -12,11 +12,12 @@ import {
   type SortingState,
 } from "@tanstack/react-table"
 import { ArrowUp, ArrowDown, RefreshCw, Banknote, Zap, AlertCircle } from "lucide-react"
-import { Table } from "@/components/Table"
 import { Badge } from "@/components/ui/badge"
 import { formatCurrency, formatDateTime, getMovementTypeLabel, getOriginLabel } from "@/lib/extract-utils"
 import type { Movement, MovementType } from "@/types/extract"
 import Link from "next/link"
+import { useTableFilters } from "@/hooks/use-table-filters"
+import { movementFiltersConfig } from "./movement-filters-config"
 
 interface ExtractTableProps {
   movements: Movement[]
@@ -166,8 +167,19 @@ export function ExtractTable({ movements, isLoading }: ExtractTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = React.useState("")
 
+  const {
+    filterValues,
+    setFilterValue,
+    clearFilters,
+    applyFilters,
+  } = useTableFilters(movementFiltersConfig)
+
+  const filteredMovements = React.useMemo(() => {
+    return applyFilters(movements)
+  }, [movements, applyFilters])
+
   const table = useReactTable({
-    data: movements,
+    data: filteredMovements,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -196,9 +208,11 @@ export function ExtractTable({ movements, isLoading }: ExtractTableProps) {
 
   if (movements.length === 0) {
     return (
-      <div className="rounded-lg border border-[#E2E5E8] dark:border-[#415A77] bg-white dark:bg-[#1E293B] p-8">
-        <div className="text-center text-muted-foreground">
-          Nenhuma movimentação encontrada
+      <div className="space-y-4">
+        <div className="rounded-lg border border-[#E2E5E8] dark:border-[#415A77] bg-white dark:bg-[#1E293B] p-8">
+          <div className="text-center text-muted-foreground">
+            Nenhuma movimentação encontrada
+          </div>
         </div>
       </div>
     )
@@ -217,7 +231,7 @@ export function ExtractTable({ movements, isLoading }: ExtractTableProps) {
           />
         </div>
         <div className="text-sm text-muted-foreground">
-          {table.getFilteredRowModel().rows.length} de {movements.length} movimentações
+          {table.getFilteredRowModel().rows.length} de {filteredMovements.length} movimentações
         </div>
       </div>
 
