@@ -42,15 +42,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableActions } from "./table-actions";
 
 declare module "@tanstack/react-table" {
-  //allows us to define custom properties for our columns
-  // Type parameters TData and TValue must match TanStack Table's declaration exactly
-  // biome-ignore lint: Type parameters required for module augmentation compatibility
   interface ColumnMeta<TData extends RowData, TValue> {
     filterVariant?: "text" | "range" | "select";
-    filterable?: boolean; // Se true, mostra filtro mesmo sem filterVariant
+    filterable?: boolean;
   }
+}
+
+interface TableActionsConfig {
+  onSaveView?: () => void;
+  onExportCSV?: () => void;
+  onExportExcel?: () => void;
+  exportFilename?: string;
 }
 
 interface TableProps<TData extends RowData> {
@@ -65,6 +70,7 @@ interface TableProps<TData extends RowData> {
   emptyMessage?: string;
   className?: string;
   filtersClassName?: string;
+  actions?: TableActionsConfig;
 }
 
 export function Table<TData extends RowData>({
@@ -79,6 +85,7 @@ export function Table<TData extends RowData>({
   emptyMessage = "Nenhum resultado encontrado.",
   className,
   filtersClassName,
+  actions,
 }: TableProps<TData>) {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
@@ -92,7 +99,7 @@ export function Table<TData extends RowData>({
     data,
     enableSortingRemoval: false,
     enableSorting,
-    enableFiltering,
+    enableFilters: enableFiltering,
     enableRowSelection,
     getCoreRowModel: getCoreRowModel(),
     getFacetedMinMaxValues: getFacetedMinMaxValues(),
@@ -121,7 +128,6 @@ export function Table<TData extends RowData>({
     },
   });
 
-  // Detecta colunas que devem ter filtros
   const filterableColumns = useMemo(() => {
     return table
       .getAllColumns()
@@ -137,24 +143,34 @@ export function Table<TData extends RowData>({
 
   return (
     <div className={cn("space-y-6", className)}>
-      {/* Filtros Automáticos */}
-      {filterableColumns.length > 0 && (
-        <div className={cn("flex flex-wrap gap-3", filtersClassName)}>
-          {filterableColumns.map((column) => {
-            const meta = column.columnDef.meta;
-            const filterVariant = meta?.filterVariant || "text";
-            const columnId = column.id;
+      {(filterableColumns.length > 0 || actions) && (
+        <div className="flex items-start justify-between gap-4">
+          {filterableColumns.length > 0 && (
+            <div className={cn("flex flex-wrap gap-3 flex-1", filtersClassName)}>
+              {filterableColumns.map((column) => {
+                const meta = column.columnDef.meta;
+                const filterVariant = meta?.filterVariant || "text";
+                const columnId = column.id;
 
-            return (
-              <div key={columnId} className="w-44">
-                <Filter column={column} filterVariant={filterVariant} />
-              </div>
-            );
-          })}
+                return (
+                  <div key={columnId} className="w-44">
+                    <Filter column={column} filterVariant={filterVariant} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {actions && (
+            <TableActions
+              onSaveView={actions.onSaveView}
+              onExportCSV={actions.onExportCSV}
+              onExportExcel={actions.onExportExcel}
+              exportFilename={actions.exportFilename}
+            />
+          )}
         </div>
       )}
 
-      {/* Tabela */}
       <TableComponent>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -225,7 +241,7 @@ export function Table<TData extends RowData>({
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody>
+        <TableBody className="min-h-[400px]">
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
               <TableRow
@@ -304,7 +320,7 @@ export function Table<TData extends RowData>({
               <SelectContent>
                 {[10, 20, 30, 50, 100].map((pageSize) => (
                   <SelectItem key={pageSize} value={String(pageSize)}>
-                    {pageSize} por página
+                    {pageSize}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -316,7 +332,6 @@ export function Table<TData extends RowData>({
   );
 }
 
-// Componente de Filtro Genérico
 function Filter<TData extends RowData>({
   column,
   filterVariant,
@@ -332,10 +347,8 @@ function Filter<TData extends RowData>({
   const sortedUniqueValues = useMemo(() => {
     if (filterVariant === "range") return [];
 
-    // Get all unique values from the column
     const values = Array.from(column.getFacetedUniqueValues().keys());
 
-    // If the values are arrays, flatten them and get unique items
     const flattenedValues = values.reduce((acc: string[], curr) => {
       if (Array.isArray(curr)) {
         acc.push(...curr);
@@ -345,7 +358,6 @@ function Filter<TData extends RowData>({
       return acc;
     }, []);
 
-    // Get unique values and sort them
     return Array.from(new Set(flattenedValues)).sort();
   }, [column, filterVariant]);
 
@@ -413,7 +425,6 @@ function Filter<TData extends RowData>({
     );
   }
 
-  // Default: text filter
   return (
     <div className="*:not-first:mt-2">
       <Label htmlFor={`${id}-input`}>{columnHeader}</Label>

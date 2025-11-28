@@ -7,6 +7,8 @@ import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/Sidebar";
 import { Header } from "@/components/layout/Header";
+import { Main } from '@/components/layout/main'
+
 
 export default function CompanyIdLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,9 +19,9 @@ export default function CompanyIdLayout({ children }: { children: React.ReactNod
           <SidebarInset>
             <Header component={<SidebarTrigger />} />
             <QueryProvider>
-              <div className="w-full mx-auto max-w-7xl">
+              <Main>
                 {children}
-              </div>
+              </Main>
             </QueryProvider>
           </SidebarInset>
         </SidebarProvider>

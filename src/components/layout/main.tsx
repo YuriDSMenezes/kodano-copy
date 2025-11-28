@@ -16,7 +16,7 @@ export function Main({ fixed, className, fluid, ...props }: MainProps) {
         fixed && 'flex grow flex-col overflow-hidden',
 
         !fluid &&
-          '@7xl/content:mx-auto @7xl/content:w-full @7xl/content:max-w-7xl',
+          'mx-12 w-[100% - 14rem]',
         className
       )}
       {...props}

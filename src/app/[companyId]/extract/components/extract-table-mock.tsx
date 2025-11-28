@@ -3,11 +3,22 @@
 import * as React from "react"
 import { ArrowUp, ArrowDown, RefreshCw, Banknote, Zap, AlertCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { formatCurrency, formatDateTime, getMovementTypeLabel, getOriginLabel } from "@/lib/extract-utils"
-import type { Movement, MovementType } from "@/types/extract"
+import { formatCurrency, formatDateTime, getMovementTypeLabel, getOriginLabel, exportToCSV, exportToExcel } from "@/lib/extract-utils"
+import type { Movement, MovementType, ExtractFilters } from "@/types/extract"
 import Link from "next/link"
 import { Table } from "@/components/Table/Table"
 import type { ColumnDef } from "@tanstack/react-table"
+import { useSavedViews } from "@/hooks/use-saved-views"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
@@ -336,7 +347,6 @@ function getMovementColor(type: MovementType) {
   return colors[type] || "text-gray-600"
 }
 
-// Configuração de colunas com filtros para usar com o componente Table genérico
 export const movementTableColumns: ColumnDef<Movement>[] = [
   {
     accessorKey: "dateTime",
@@ -348,7 +358,6 @@ export const movementTableColumns: ColumnDef<Movement>[] = [
         </div>
       )
     },
-    // Filtro de data range (será implementado via filtros customizados)
     enableColumnFilter: false,
   },
   {
@@ -480,21 +489,106 @@ export const movementTableColumns: ColumnDef<Movement>[] = [
   },
 ]
 
-// Componente de exemplo usando o Table genérico
-export function ExtractTableWithMock() {
+interface ExtractTableWithMockProps {
+  currentFilters?: ExtractFilters
+}
+
+export function ExtractTableWithMock({ currentFilters }: ExtractTableWithMockProps) {
+  const { saveView } = useSavedViews()
+  const [isSheetOpen, setIsSheetOpen] = React.useState(false)
+  const [viewName, setViewName] = React.useState("")
+  const [viewDescription, setViewDescription] = React.useState("")
+  const [isSaving, setIsSaving] = React.useState(false)
+
+  const handleSaveView = async () => {
+    if (!viewName.trim() || !currentFilters) return
+
+    try {
+      setIsSaving(true)
+      await saveView(viewName, viewDescription, currentFilters)
+      setViewName("")
+      setViewDescription("")
+      setIsSheetOpen(false)
+    } catch (error) {
+      console.error("Erro ao salvar visão:", error)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleExportCSV = () => {
+    const timestamp = new Date().toISOString().split("T")[0]
+    const filename = `extrato-${timestamp}.csv`
+    exportToCSV(MOCK_MOVEMENTS_FOR_TABLE, filename)
+  }
+
+  const handleExportExcel = () => {
+    const timestamp = new Date().toISOString().split("T")[0]
+    const filename = `extrato-${timestamp}.xlsx`
+    exportToExcel(MOCK_MOVEMENTS_FOR_TABLE, filename)
+  }
+
+  const handleOpenSaveView = () => {
+    setIsSheetOpen(true)
+  }
+
   return (
-    <Table
-      data={MOCK_MOVEMENTS_FOR_TABLE}
-      columns={movementTableColumns}
-      enableSorting={true}
-      enableFiltering={true}
-      emptyMessage="Nenhuma movimentação encontrada"
-      initialSorting={[
-        {
-          id: "dateTime",
-          desc: true,
-        },
-      ]}
-    />
+    <>
+      <Table
+        data={MOCK_MOVEMENTS_FOR_TABLE}
+        columns={movementTableColumns}
+        enableSorting={true}
+        enableFiltering={true}
+        emptyMessage="Nenhuma movimentação encontrada"
+        initialSorting={[
+          {
+            id: "dateTime",
+            desc: true,
+          },
+        ]}
+        actions={{
+          onSaveView: currentFilters ? handleOpenSaveView : undefined,
+          onExportCSV: handleExportCSV,
+          onExportExcel: handleExportExcel,
+        }}
+      />
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Salvar Visão</SheetTitle>
+            <SheetDescription>
+              Salve os filtros atuais como uma visão para uso futuro
+            </SheetDescription>
+          </SheetHeader>
+          <div className="mt-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="view-name">Nome da visão</Label>
+              <Input
+                id="view-name"
+                value={viewName}
+                onChange={(e) => setViewName(e.target.value)}
+                placeholder="Ex: Visão Financeiro"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="view-description">Descrição (opcional)</Label>
+              <Input
+                id="view-description"
+                value={viewDescription}
+                onChange={(e) => setViewDescription(e.target.value)}
+                placeholder="Descrição da visão"
+              />
+            </div>
+            <Button
+              onClick={handleSaveView}
+              disabled={!viewName.trim() || isSaving}
+              className="w-full"
+            >
+              {isSaving ? "Salvando..." : "Salvar"}
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   )
 }

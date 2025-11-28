@@ -263,7 +263,6 @@ export function AccountMovements({
 
   return (
     <div className="w-full space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-[#25313F] dark:text-[#FFFFFF]">
           Movimentações da conta
@@ -306,7 +305,6 @@ export function AccountMovements({
         </div>
       </div>
 
-      {/* Transactions List */}
       <div className="rounded-lg border border-[#E2E5E8] dark:border-[#415A77] bg-white dark:bg-[#1E293B]">
         {transactions.map((group, groupIndex) => (
           <React.Fragment key={group.date}>

@@ -1,6 +1,5 @@
 import type { TableFilterConfig } from "@/types/table-filters"
 import type { Movement } from "@/types/extract"
-import { getMovementTypeLabel, getOriginLabel } from "@/lib/extract-utils"
 
 export const movementFiltersConfig: TableFilterConfig<Movement>[] = [
   {
