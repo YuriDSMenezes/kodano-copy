@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useContext, ReactNode } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import { useMfa } from "@/hooks/use-mfa";
+import { useAuth } from "@/app/sign-in/hooks/use-auth";
+import { useMfa } from "@/app/sign-in/hooks/use-mfa";
 
 type AuthContextType = ReturnType<typeof useAuth> & {
   mfa: ReturnType<typeof useMfa>;

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { useCurrentOrganization } from "./use-current-organization"
+import { useCurrentOrganization } from "@/hooks/use-current-organization"
 import type { ExtractFilters, SavedView } from "@/types/extract"
 
 // Mock de visões salvas - será substituído por chamada de API

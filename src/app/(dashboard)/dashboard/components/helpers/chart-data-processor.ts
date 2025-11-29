@@ -2,7 +2,7 @@ import type { CustomChartConfig } from "@/types/dashboard"
 import type { ChartDataItem } from "./types"
 import { fetchDataFromSources } from "./chart-data-fetcher"
 import { processSingleQueryData } from "./chart-data-processor-utils"
-import { collectAllIndexes, combineMultipleQueriesData } from "./chart-data-combiner"
+import { collectAllIndexes, combineMultipleQueriesData } from "./chart-combiner"
 
 export async function processChartData(
   config: CustomChartConfig

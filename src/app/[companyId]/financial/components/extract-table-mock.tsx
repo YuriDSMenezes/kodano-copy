@@ -8,7 +8,7 @@ import type { Movement, MovementType, ExtractFilters } from "@/types/extract"
 import Link from "next/link"
 import { Table } from "@/components/Table/Table"
 import type { ColumnDef } from "@tanstack/react-table"
-import { useSavedViews } from "@/hooks/use-saved-views"
+import { useSavedViews } from "../hooks/use-saved-views"
 import {
   Sheet,
   SheetContent,

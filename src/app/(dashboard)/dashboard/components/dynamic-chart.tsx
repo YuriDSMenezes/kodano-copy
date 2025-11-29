@@ -131,4 +131,3 @@ export function DynamicChart({
   return <div className="h-full">{content}</div>
 }
 
-

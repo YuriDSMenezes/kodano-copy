@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "../Dashboard/theme-toggle";
+import { ThemeToggle } from "@/app/(dashboard)/dashboard/components/theme-toggle";
 import { OrganizationSwitcher } from "../organization/organization-switcher";
 
 export function Header({ component }: { component?: React.ReactNode }) {

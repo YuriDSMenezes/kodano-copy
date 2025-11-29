@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { LoginForm } from "@/components/auth/login-form";
-import { MfaForm } from "@/components/auth/mfa-form";
+import { LoginForm } from "./components/login-form";
+import { MfaForm } from "./components/mfa-form";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { AuthProvider, useAuthContext } from "@/providers/auth-context";

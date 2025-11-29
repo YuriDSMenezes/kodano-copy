@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { useCurrentOrganization } from "./use-current-organization"
+import { useCurrentOrganization } from "@/hooks/use-current-organization"
 import { getMockMovements } from "@/lib/extract-mock"
 import type { ExtractFilters, Movement } from "@/types/extract"
 

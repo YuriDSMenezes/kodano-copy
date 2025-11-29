@@ -51,8 +51,8 @@ export function useMfa(signInInstance?: SignInResource | null) {
         message: "Erro ao enviar código. Tente novamente.",
       };
 
-      if (err instanceof Error && err.errors) {
-        const clerkError = err.errors[0];
+      if (err instanceof Error && (err as any).errors) {
+        const clerkError = (err as any).errors[0];
         error = {
           code: clerkError?.code || "send_failed",
           message: clerkError?.message || "Erro ao enviar código. Tente novamente.",

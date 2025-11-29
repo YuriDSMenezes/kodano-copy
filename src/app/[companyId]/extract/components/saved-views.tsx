@@ -20,7 +20,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { useSavedViews } from "@/hooks/use-saved-views"
+import { useSavedViews } from "@/app/[companyId]/financial/hooks/use-saved-views"
 import type { ExtractFilters } from "@/types/extract"
 
 interface SavedViewsProps {

@@ -1,4 +1,4 @@
-import { DashboardContent } from "@/components/Dashboard/dashboard-content"
+import { DashboardContent } from "./components/dashboard-content"
 
 export default function DashboardPage() {
   return (

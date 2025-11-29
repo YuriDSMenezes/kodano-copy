@@ -7,7 +7,7 @@ import { BalanceCards } from "./components/balance-cards"
 import { ExtractTableWithMock } from "./components/extract-table-mock"
 import { SettlementsPage } from "./components/settlements-page"
 import { WithdrawalsPage } from "./components/withdrawals-page"
-import { useExtract } from "@/hooks/use-extract"
+import { useExtract } from "./hooks/use-extract"
 import { FileText, Calendar, ArrowDown, ArrowUp } from "lucide-react"
 import { AccountMovements } from "./components/account-movements"
 
