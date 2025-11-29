@@ -18,9 +18,11 @@ type SelectProps = {
   value?: string
   onValueChange?: (value: string) => void
   children: React.ReactNode
+  className?: string
 }
 
 function Select({
+  className,
   defaultValue,
   value: controlledValue,
   onValueChange,
@@ -48,7 +50,7 @@ function Select({
 
   return (
     <SelectContext.Provider value={contextValue}>
-      <div className="relative">{children}</div>
+      <div className={cn("relative", className)}>{children}</div>
     </SelectContext.Provider>
   )
 }
@@ -61,7 +63,6 @@ function SelectTrigger({
   const context = React.useContext(SelectContext)
   if (!context) throw new Error("SelectTrigger must be used within Select")
 
-  // Find the selected item label from SelectContent
   const selectContent = React.Children.toArray(children).find(
     (child) => React.isValidElement(child) && child.type === SelectContent
   )
@@ -86,12 +87,14 @@ function SelectTrigger({
       onClick={() => context.setIsOpen(!context.isOpen)}
       className={cn(
         "flex h-9 w-full items-center justify-between rounded-md border border-[#E2E5E8] bg-white px-3 py-2 text-sm",
-        "hover:bg-[#F5F7F8] focus:outline-none focus:ring-2 focus:ring-[#00C8DC]/40 focus:border-[#00C8DC]",
+        "text-muted-foreground selection:bg-primary  dark:bg-input/30 border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+        "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
         className
       )}
       {...props}
     >
-      <span className="text-[#25313F]">{displayText}</span>
+      <span className="text-muted-foreground">{displayText}</span>
       <ChevronDown className="h-4 w-4 text-[#415A77]" />
     </button>
   )

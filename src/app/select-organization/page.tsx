@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { OrganizationProvider, useOrganizationContext } from "@/providers/organization-provider";
-import { OrganizationSelector } from "@/components/organization/organization-selector";
+import { OrganizationSelector } from "./components/organization-selector";
 import { NoOrganizationError } from "@/components/organization/no-organization-error";
 import { Loader2 } from "lucide-react";
 

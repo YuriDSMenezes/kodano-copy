@@ -1,5 +1,5 @@
-import { StepFormValues } from "@/components/Step/Stepper"
-import { OnboardingStepper } from "@/components/Step/OnboardingStepper"
+import { StepFormValues } from "../components/Stepper"
+import { OnboardingStepper } from "../components/OnboardingStepper"
 
 const DEFAULT_VALUES: StepFormValues = {
   legalName: "",

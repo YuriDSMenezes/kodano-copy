@@ -1,10 +1,10 @@
 "use client";
 
 import { useOrganization } from "@clerk/nextjs";
-import { Sidebar } from "@/components/layout/Sidebar";
+import { AppSidebar } from "@/components/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { Loader2 } from "lucide-react";
-import { CompanyListPage } from "@/components/organization/company-list-page";
+import { CompanyListPage } from "./empresas/components/company-list-page";
 import { usePathname } from "next/navigation";
 
 export default function DashboardLayout({
@@ -20,7 +20,6 @@ export default function DashboardLayout({
       <div>
         <Header />
         <div className="flex">
-          <Sidebar />
           <main className="flex-1">{children}</main>
         </div>
       </div>
@@ -43,7 +42,7 @@ export default function DashboardLayout({
       <div>
         <Header />
         <div className="flex">
-          <Sidebar />
+          <AppSidebar />
           <main className="flex-1">
             <CompanyListPage />
           </main>
@@ -56,7 +55,6 @@ export default function DashboardLayout({
     <div>
       <Header />
       <div className="flex">
-        <Sidebar />
         <main className="flex-1">{children}</main>
       </div>
     </div>
