@@ -10,6 +10,7 @@ import { WithdrawalsPage } from "./components/withdrawals-page"
 import { useExtract } from "./hooks/use-extract"
 import { FileText, Calendar, ArrowDown, ArrowUp } from "lucide-react"
 import { AccountMovements } from "./components/account-movements"
+import { LiquidationCalendar } from "./components/liquidation-calendar"
 
 export default function FinancialPage() {
   const { filters } = useExtract()
@@ -59,6 +60,9 @@ export default function FinancialPage() {
         </TabsContent>
         <TabsContent value="reports" className="space-y-4">
           <WithdrawalsPage />
+        </TabsContent>
+        <TabsContent value="notifications" className="space-y-4">
+          <LiquidationCalendar />
         </TabsContent>
       </Tabs>
     </div>

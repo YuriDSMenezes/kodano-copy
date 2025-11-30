@@ -1,5 +1,3 @@
-"use client";
-
 import { useOrganization } from "@clerk/nextjs";
 import { AppSidebar } from "@/components/Sidebar";
 import { Header } from "@/components/layout/Header";
