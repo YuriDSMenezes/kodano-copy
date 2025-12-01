@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Calendar } from "@/components/ui/calendar"
+import { Calendar, CalendarDayButton } from "@/components/ui/calendar"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -10,7 +10,7 @@ import { useLiquidationCalendar } from "../hooks/use-liquidation-calendar"
 import { DayDetailsSheet } from "./day-details-sheet"
 import { formatCurrency } from "@/lib/settlement-utils"
 import { cn } from "@/lib/utils"
-import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, isSameDay, addDays, subDays, format, eachDayOfInterval } from "date-fns"
+import { startOfWeek, endOfWeek, isSameDay, addDays, subDays, format, eachDayOfInterval } from "date-fns"
 import { ptBR } from "date-fns/locale"
 
 export function LiquidationCalendar() {
@@ -28,7 +28,6 @@ export function LiquidationCalendar() {
   const [selectedDayData, setSelectedDayData] = React.useState<ReturnType<typeof getDayData> | null>(null)
   const [isSheetOpen, setIsSheetOpen] = React.useState(false)
 
-  // Calcular range de datas baseado no modo de visualização
   const weekRange = React.useMemo(() => {
     const start = startOfWeek(currentDate, { weekStartsOn: 1 }) // Segunda-feira
     const end = endOfWeek(currentDate, { weekStartsOn: 1 }) // Domingo
@@ -72,7 +71,6 @@ export function LiquidationCalendar() {
     setCurrentDate(new Date())
   }
 
-  // Customizar renderização do dia
   const modifiers = {
     hasLiquidation: (date: Date) => hasLiquidation(date),
     isHoliday: (date: Date) => isBankHoliday(date),
@@ -83,9 +81,9 @@ export function LiquidationCalendar() {
     isHoliday: "bg-orange-100 dark:bg-orange-900/30",
   }
 
-  // Componente customizado para o botão do dia
   const CustomDayButton = React.useCallback(
-    ({ day, ...props }: any) => {
+    (props: React.ComponentProps<typeof CalendarDayButton>) => {
+      const { day, ...buttonProps } = props
       const dayData = getDayData(day.date)
       const hasLiq = dayData.hasLiquidation
       const isHoliday = dayData.isHoliday
@@ -94,7 +92,7 @@ export function LiquidationCalendar() {
 
       return (
         <button
-          {...props}
+          {...buttonProps}
           className={cn(
             "relative flex flex-col items-center justify-center w-full h-full min-h-[80px] p-2 rounded-md",
             "hover:bg-muted transition-colors",
@@ -104,7 +102,6 @@ export function LiquidationCalendar() {
             !hasLiq && !isHoliday && "opacity-50"
           )}
         >
-          {/* Número do dia */}
           <span
             className={cn(
               "text-sm font-medium mb-1",
@@ -115,18 +112,14 @@ export function LiquidationCalendar() {
             {day.date.getDate()}
           </span>
 
-          {/* Conteúdo do dia */}
           {hasLiq ? (
             <div className="flex flex-col items-center gap-0.5 w-full">
-              {/* Valor bruto */}
               <span className="text-xs font-semibold text-foreground leading-tight">
                 {formatCurrency(dayData.grossValue)}
               </span>
-              {/* Valor líquido */}
               <span className="text-[10px] font-medium text-[#10b981] leading-tight">
                 {formatCurrency(dayData.netValue)}
               </span>
-              {/* Badge de transações */}
               <Badge
                 variant="secondary"
                 className="text-[9px] h-4 px-1.5 mt-0.5 bg-[#00C8DC]/10 text-[#00C8DC] border-[#00C8DC]/30"
@@ -147,10 +140,9 @@ export function LiquidationCalendar() {
         </button>
       )
     },
-    [getDayData, hasLiquidation, isBankHoliday, selectedDate]
+    [getDayData, selectedDate]
   )
 
-  // Renderizar dia da semana
   const renderWeekDay = (date: Date) => {
     const dayData = getDayData(date)
     const hasLiq = dayData.hasLiquidation
@@ -173,11 +165,9 @@ export function LiquidationCalendar() {
         )}
         onClick={() => handleDateSelect(date)}
       >
-        {/* Nome do dia */}
         <span className="text-xs font-medium text-muted-foreground mb-1 uppercase">
           {dayName}
         </span>
-        {/* Número do dia */}
         <span
           className={cn(
             "text-lg font-semibold mb-2",
@@ -188,18 +178,14 @@ export function LiquidationCalendar() {
           {dayNumber}
         </span>
 
-        {/* Conteúdo do dia */}
         {hasLiq ? (
           <div className="flex flex-col items-center gap-1 w-full">
-            {/* Valor bruto */}
             <span className="text-sm font-semibold text-foreground">
               {formatCurrency(dayData.grossValue)}
             </span>
-            {/* Valor líquido */}
             <span className="text-xs font-medium text-[#10b981]">
               {formatCurrency(dayData.netValue)}
             </span>
-            {/* Badge de transações */}
             <Badge
               variant="secondary"
               className="text-xs h-5 px-2 mt-1 bg-[#00C8DC]/10 text-[#00C8DC] border-[#00C8DC]/30"
@@ -223,7 +209,6 @@ export function LiquidationCalendar() {
 
   return (
     <div className="space-y-4">
-      {/* Header com controles */}
       <Card className="p-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -234,7 +219,6 @@ export function LiquidationCalendar() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Toggle Mensal/Semanal */}
             <div className="flex items-center gap-1 rounded-lg border border-border p-1">
               <Button
                 variant={viewMode === "month" ? "default" : "ghost"}
@@ -290,7 +274,6 @@ export function LiquidationCalendar() {
           </div>
         </div>
 
-        {/* Mostrar período atual */}
         <div className="mt-4 text-sm text-muted-foreground">
           {viewMode === "week" ? (
             <span>
@@ -305,7 +288,6 @@ export function LiquidationCalendar() {
         </div>
       </Card>
 
-      {/* Calendário ou Visualização Semanal */}
       <Card className="p-6">
         {viewMode === "week" ? (
           <div className="grid grid-cols-7 gap-2">
@@ -328,7 +310,6 @@ export function LiquidationCalendar() {
         )}
       </Card>
 
-      {/* Legenda */}
       <Card className="p-4">
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <div className="flex items-center gap-2">
@@ -346,7 +327,6 @@ export function LiquidationCalendar() {
         </div>
       </Card>
 
-      {/* Sheet de detalhes */}
       {selectedDayData && (
         <DayDetailsSheet
           dayData={selectedDayData}

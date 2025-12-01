@@ -5,6 +5,7 @@ import { Building2, Loader2 } from "lucide-react";
 import { useClerkOrganizations } from "@/hooks/use-clerk-organizations";
 import { CompanyListCard } from "./company-list-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { redirect } from "next/navigation";
 
 export function CompanyListPage() {
   const { companies, isLoading, switchCompany } = useClerkOrganizations();
@@ -17,6 +18,7 @@ export function CompanyListPage() {
 
   const handleSelectCompany = async (company: typeof companies[0]) => {
     await switchCompany(company.id);
+    redirect(`/${company.id}/dashboard`);
   };
 
   if (isLoading) {

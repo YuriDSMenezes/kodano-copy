@@ -9,18 +9,60 @@ import { AppSidebar } from "@/components/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { Main } from '@/components/layout/main'
 
+const data =[
+  {
+    title: "Dashboard",
+    url: "/[companyId]/dashboard",
+    items: [
+      {
+        title: "Dashboard",
+        url: "/[companyId]/dashboard",
+      },
+    ]
+  },
+  {
+    title: "Financeiro",
+    url: "/[companyId]/financial",
+    items: [
+          {
+            title: "Movimentações",
+            url: "/[companyId]/financial/movimentations",
+          },
+          {
+            title: "Extrato",
+            url: "/[companyId]/financial/extract",
+          },
+          {
+            title: "Liquidações",
+            url: "/[companyId]/financial/settlements",
+          },
+          {
+            title: "Saques",
+            url: "/[companyId]/financial/withdrawals",
+          },
+          {
+            title: "Calendário",
+            url: "/[companyId]/financial/calendar",
+          },
+          {
+            title: "Transações",
+            url: "/[companyId]/financial/transactions",
+          }
+    ],
+  }
+]
 
 export default function CompanyIdLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <OrganizationProvider>
         <SidebarProvider>
-          <AppSidebar />
+          <AppSidebar data={data} />
           <SidebarInset>
             <Header component={<SidebarTrigger />} />
             <QueryProvider>
               <Main>
-                {children}
+                {children} 
               </Main>
             </QueryProvider>
           </SidebarInset>

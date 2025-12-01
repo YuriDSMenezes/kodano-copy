@@ -47,8 +47,7 @@ export function DayDetailsSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="mt-6 space-y-6">
-          {/* Indicadores de Status */}
+        <div className="mt-6 space-y-6 px-4">
           <div className="flex flex-wrap gap-2">
             {holidayName && (
               <Badge variant="outline" className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200 border-orange-300">
@@ -76,7 +75,6 @@ export function DayDetailsSheet({
 
           {hasLiquidation ? (
             <>
-              {/* Resumo Financeiro */}
               <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <DollarSign className="h-4 w-4 text-[#00C8DC]" />
@@ -104,7 +102,6 @@ export function DayDetailsSheet({
                 </div>
               </div>
 
-              {/* Vendas Previstas */}
               <div className="rounded-lg border border-border bg-muted/30 p-4">
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
                   <FileText className="h-4 w-4 text-[#00C8DC]" />
@@ -123,7 +120,6 @@ export function DayDetailsSheet({
                 </p>
               </div>
 
-              {/* Liquidações do Dia */}
               <div>
                 <h3 className="text-sm font-semibold text-foreground mb-3">
                   Liquidações Programadas
@@ -176,7 +172,6 @@ export function DayDetailsSheet({
                 </div>
               </div>
 
-              {/* Links de Ação */}
               <div className="space-y-2 pt-4 border-t">
                 <Button
                   variant="outline"

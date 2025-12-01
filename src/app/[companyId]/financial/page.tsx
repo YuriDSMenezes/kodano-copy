@@ -8,9 +8,10 @@ import { ExtractTableWithMock } from "./components/extract-table-mock"
 import { SettlementsPage } from "./components/settlements-page"
 import { WithdrawalsPage } from "./components/withdrawals-page"
 import { useExtract } from "./hooks/use-extract"
-import { FileText, Calendar, ArrowDown, ArrowUp } from "lucide-react"
+import { FileText, Calendar, ArrowDown, ArrowUp, CreditCard } from "lucide-react"
 import { AccountMovements } from "./components/account-movements"
 import { LiquidationCalendar } from "./components/liquidation-calendar"
+import { TransactionsPage } from "./components/transactions-page"
 
 export default function FinancialPage() {
   const { filters } = useExtract()
@@ -44,6 +45,10 @@ export default function FinancialPage() {
               <Calendar className="h-4 w-4 mr-2" />
               Calendário
             </TabsTrigger>
+            <TabsTrigger value="transactions">
+              <CreditCard className="h-4 w-4 mr-2" />
+              Transações
+            </TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="movimentations" className="space-y-4">
@@ -63,6 +68,9 @@ export default function FinancialPage() {
         </TabsContent>
         <TabsContent value="notifications" className="space-y-4">
           <LiquidationCalendar />
+        </TabsContent>
+        <TabsContent value="transactions" className="space-y-4">
+          <TransactionsPage />
         </TabsContent>
       </Tabs>
     </div>
