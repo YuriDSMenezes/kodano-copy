@@ -10,25 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthContext } from "@/providers/auth-context";
 import { EmailVerificationBanner } from "./email-verification-banner";
+import { SignInSchemaType } from "../schema";
+import { SignInSchema } from "../schema";
 
-const loginSchema = z.object({
-  identifier: z
-    .string()
-    .min(1, "E-mail ou usuário é obrigatório")
-    .refine(
-      (val) => {
-        if (val.includes("@")) {
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          return emailRegex.test(val);
-        }
-        return true;
-      },
-      { message: "Por favor, insira um e-mail válido" }
-    ),
-  password: z.string().min(1, "Senha é obrigatória"),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const { signInUser, state, clearError } = useAuthContext();
@@ -36,11 +20,11 @@ export function LoginForm() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
+  } = useForm<SignInSchemaType>({
+    resolver: zodResolver(SignInSchema),
   });
 
-  const onSubmit = async ({ identifier, password }: LoginFormData) => {
+  const onSubmit = async ({ identifier, password }: SignInSchemaType) => {
     clearError();
     await signInUser(identifier, password);
   };

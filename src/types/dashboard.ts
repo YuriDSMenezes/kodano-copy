@@ -1,6 +1,15 @@
 import { CubeCloudDimensionMeta, CubeCloudMeasureMeta } from "@/lib/cube-cloud"
 
-export type CustomChartType = "bar" | "line" | "area" | "donut" | "kpi"
+export type CustomChartType = 
+  | "area-gradient"
+  | "bar-interactive" 
+  | "line-multiple"
+  | "line-interactive"
+  | "pie-label"
+  | "radar-multiple"
+  | "radial-stacked"
+  | "bar-advanced"
+  | "kpi"
 
 export type KPIStatus = "within" | "observe" | "critical"
 

@@ -29,7 +29,7 @@ export function useClerkOrganizations() {
 
     try {
       await setActive({ organization: orgId });
-      router.push("/dashboard");
+      router.push(`/${orgId}/dashboard`);
       router.refresh();
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Erro ao trocar empresa";

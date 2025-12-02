@@ -251,3 +251,4 @@ function applyFilters(movements: Movement[], filters?: ExtractFilters): Movement
   return filtered
 }
 
+

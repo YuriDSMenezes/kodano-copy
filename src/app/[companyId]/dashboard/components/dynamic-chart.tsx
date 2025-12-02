@@ -2,13 +2,27 @@
 
 import * as React from "react"
 import { DashboardCard } from "./card"
-import { TremorChart } from "./Charts/tremor/tremor-chart"
 import type { CustomChartConfig } from "@/types/dashboard"
-import { processChartData } from "./helpers/chart-data-processor"
-import { extractCategories } from "./helpers/chart-categories"
-import { processDonutData } from "./helpers/chart-donut"
-import type { ChartDataItem } from "./helpers/types"
-import { DEFAULT_HEX_COLORS } from "@/lib/chartUtils"
+import { useChart } from "../hooks/use-chart"
+import { AreaGradientChart } from "./Charts/area-gradient-chart"
+import { LineMultipleChart } from "./Charts/line-multiple-chart"
+import { LineInteractiveChart } from "./Charts/line-interactive-chart"
+import { PieLabelChart } from "./Charts/pie-label-chart"
+import { RadarMultipleChart } from "./Charts/radar-multiple-chart"
+import { RadialStackedChart } from "./Charts/radial-stacked-chart"
+import { BarAdvancedChart } from "./Charts/bar-advanced-chart"
+import { BarInteractiveChart } from "./Charts/bar-interactive-chart"
+import { Loader2 } from "lucide-react"
+import type {
+  AreaGradientDataPoint,
+  LineMultipleDataPoint,
+  LineInteractiveDataPoint,
+  PieLabelDataPoint,
+  RadarMultipleDataPoint,
+  RadialStackedDataPoint,
+  BarAdvancedDataPoint,
+  ChartFormatterResult,
+} from "../types/chart-types"
 
 type DynamicChartProps = {
   config: CustomChartConfig
@@ -21,113 +35,114 @@ export function DynamicChart({
   height,
   showTitle = true,
 }: DynamicChartProps) {
-  const [chartData, setChartData] = React.useState<ChartDataItem[]>([])
-  const [categories, setCategories] = React.useState<string[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
+  const { data, isLoading, error } = useChart(config)
 
-  React.useEffect(() => {
-    async function loadData() {
-      if (config.type === "kpi") {
-        setIsLoading(false)
-        return
-      }
-
-      setIsLoading(true)
-      try {
-        const result = await processChartData(config)
-        setChartData(result.data)
-        setCategories(result.categories)
-      } catch (error) {
-        console.error("Error processing chart data:", error)
-        setChartData([])
-        setCategories([])
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadData()
-  }, [config])
-
-  const finalCategories = React.useMemo(() => {
-    if (categories.length > 0) {
-      const formatted = categories.filter((cat) => !cat.includes("."))
-      
-      if (formatted.length > 0) {
-        return formatted
-      }
-      return categories
-    }
-    return extractCategories(config)
-  }, [categories, config])
-
-  const normalizedColors = React.useMemo(() => {
-    if (config.type === "kpi" || !config.style?.colors) {
-      return []
-    }
-
-    const colors = config.style.colors
-    const categoriesCount = finalCategories.length
-
-    if (colors.length < categoriesCount) {
-      const filledColors = [...colors]
-      for (let i = colors.length; i < categoriesCount; i++) {
-        filledColors.push(DEFAULT_HEX_COLORS[i % DEFAULT_HEX_COLORS.length])
-      }
-      return filledColors.filter((color) => color)
-    }
-
-    return colors.slice(0, categoriesCount)
-  }, [config, finalCategories.length])
-
-  const renderChart = () => {
-    if (chartData.length === 0) {
-      console.warn("No chart data available for config:", config)
-      return (
-        <div className="flex items-center justify-center h-full text-[var(--dashboard-text-secondary)]">
-          Sem dados disponíveis
-        </div>
-      )
-    }
-
-    if (config.type === "donut") {
-      const donutData = processDonutData(chartData, finalCategories)
-      return (
-        <TremorChart
-          type="donut"
-          data={donutData}
-          index="name"
-          categories={finalCategories}
-          colors={normalizedColors}
-          height={height}
-          category="name"
-          value="value"
-        />
-      )
-    }
-
-    return (
-      <TremorChart
-        type={config.type}
-        data={chartData}
-        index="date"
-        categories={finalCategories}
-        colors={normalizedColors}
-        height={height}
-      />
-    )
-  }
-
-  const content = renderChart()
-
-  if (showTitle) {
+  if (config.type === "kpi") {
     return (
       <DashboardCard title={config.title} className="h-full">
-        {content}
+        <div className="flex items-center justify-center h-full text-[var(--dashboard-text-secondary)]">
+          KPI Chart
+        </div>
       </DashboardCard>
     )
   }
 
+  if (isLoading) {
+    return (
+      <DashboardCard title={config.title} className="h-full">
+        <div className="flex items-center justify-center h-full">
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--dashboard-primary)]" />
+        </div>
+      </DashboardCard>
+    )
+  }
+
+  if (error || !data || !data.data || data.data.length === 0) {
+    return (
+      <DashboardCard title={config.title} className="h-full">
+        <div className="flex items-center justify-center h-full text-[var(--dashboard-text-secondary)]">
+          {error || "Sem dados disponíveis"}
+        </div>
+      </DashboardCard>
+    )
+  }
+
+  const renderChart = () => {
+    switch (config.type) {
+      case "area-gradient":
+        return (
+          <AreaGradientChart
+            data={data as ChartFormatterResult<AreaGradientDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      case "line-multiple":
+        return (
+          <LineMultipleChart
+            data={data as ChartFormatterResult<LineMultipleDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      case "line-interactive":
+        return (
+          <LineInteractiveChart
+            data={data as ChartFormatterResult<LineInteractiveDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      case "pie-label":
+        return (
+          <PieLabelChart
+            data={data as ChartFormatterResult<PieLabelDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      case "radar-multiple":
+        return (
+          <RadarMultipleChart
+            data={data as ChartFormatterResult<RadarMultipleDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      case "radial-stacked":
+        return (
+          <RadialStackedChart
+            data={data as ChartFormatterResult<RadialStackedDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      case "bar-advanced":
+        return (
+          <BarAdvancedChart
+            data={data as ChartFormatterResult<BarAdvancedDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      case "bar-interactive":
+        return (
+          <BarInteractiveChart
+            data={data as ChartFormatterResult<BarAdvancedDataPoint[]>}
+            title={config.title}
+            description={config.range}
+          />
+        )
+      default:
+        return (
+          <div className="flex items-center justify-center h-full text-[var(--dashboard-text-secondary)]">
+            Tipo de gráfico não suportado: {config.type}
+          </div>
+        )
+    }
+  }
+
+  const content = renderChart()
+
   return <div className="h-full">{content}</div>
 }
-

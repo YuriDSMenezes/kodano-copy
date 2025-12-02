@@ -4,7 +4,6 @@ import * as React from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Download, FileSpreadsheet, FileDown } from "lucide-react"
-import { TransactionFiltersPanel } from "./transaction-filters"
 import { createTransactionColumns } from "./transaction-table-columns"
 import { TransactionDetailsSheet } from "./transaction-details-sheet"
 import { Table } from "@/components/Table/Table"
@@ -31,9 +30,6 @@ interface TransactionsContentProps {
 
 export function TransactionsContent({
   transactions,
-  filters,
-  onFiltersChange,
-  onClearFilters,
 }: TransactionsContentProps) {
   const [selectedTransactionId, setSelectedTransactionId] = React.useState<
     string | null
@@ -69,13 +65,7 @@ export function TransactionsContent({
 
   return (
     <div className="space-y-4">
-      <TransactionFiltersPanel
-        filters={filters}
-        onFiltersChange={onFiltersChange}
-        onClear={onClearFilters}
-      />
-
-      <Card className="p-4">
+      <Card className="p-4 mt-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Select value={exportFormat} onValueChange={(v) => setExportFormat(v as "csv" | "excel")}>

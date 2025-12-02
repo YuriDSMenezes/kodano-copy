@@ -5,7 +5,7 @@ export default async function Page() {
   const { userId } = await auth();
 
   if (userId) {
-    redirect("/dashboard");
+    redirect("/select-organization");
   }
 
   redirect("/sign-in");

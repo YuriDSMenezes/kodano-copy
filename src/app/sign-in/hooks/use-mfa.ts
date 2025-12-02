@@ -87,7 +87,7 @@ export function useMfa(signInInstance?: SignInResource | null) {
 
       if (result.status === "complete" && setActive) {
         await setActive({ session: result.createdSessionId });
-        router.push("/dashboard");
+        router.push(`/${result.organization.id}/dashboard`);
         return;
       }
     } catch (err: any) {

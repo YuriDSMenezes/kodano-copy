@@ -25,7 +25,7 @@ export function OrganizationSelector() {
     if (!isLoading && organizations.length === 1 && !currentOrganization) {
       const preferences = getPreferences();
       setCurrentOrganization(organizations[0], preferences.rememberChoice);
-      router.push("/dashboard");
+      router.push(`/${organizations[0].id}/dashboard`);
     }
   }, [organizations, currentOrganization, isLoading, setCurrentOrganization, router]);
 
@@ -43,7 +43,7 @@ export function OrganizationSelector() {
     setIsSubmitting(true);
     try {
       setCurrentOrganization(selectedOrg, rememberChoice);
-      router.push("/dashboard");
+      router.push(`/${selectedOrg.id}/dashboard`);
     } catch (error) {
       console.error("Erro ao selecionar organização:", error);
     } finally {

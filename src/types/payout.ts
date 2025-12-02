@@ -41,3 +41,4 @@ export interface WithdrawalSummary {
   payoutType: PayoutType
 }
 
+

@@ -47,3 +47,4 @@ export const settlementFiltersConfig: TableFilterConfig<Settlement>[] = [
   },
 ]
 
+

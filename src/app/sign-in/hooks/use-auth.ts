@@ -77,7 +77,7 @@ export function useAuth() {
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
         
-        router.push("/dashboard");
+        router.push("/select-organization");
         
         setState({
           isLoading: false,
@@ -120,7 +120,7 @@ export function useAuth() {
           return;
         } else if (clerkError?.code === "session_exists") {
           await setActive({ session: signIn.id });
-          router.push("/dashboard");
+          router.push("/select-organization");
           setState({
             isLoading: false,
             error: null,

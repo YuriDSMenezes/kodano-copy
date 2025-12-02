@@ -32,7 +32,7 @@ export function getOrganizationRedirectPath(organizations: Organization[]): stri
     if (typeof window !== "undefined") {
       localStorage.setItem("current_organization_id", org.id);
     }
-    return "/dashboard";
+    return `/${org.id}/dashboard`;
   }
 
   if (typeof window !== "undefined") {
@@ -45,7 +45,7 @@ export function getOrganizationRedirectPath(organizations: Organization[]): stri
       const savedOrg = organizations.find((org) => org.id === savedOrgId);
       if (savedOrg) {
         localStorage.setItem("current_organization_id", savedOrgId);
-        return "/dashboard";
+        return `/${savedOrg.id}/dashboard`;
       }
     }
   }

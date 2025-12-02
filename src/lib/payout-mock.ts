@@ -62,3 +62,4 @@ export function getMockAvailableBalance(): number {
   return 15750.0
 }
 
+

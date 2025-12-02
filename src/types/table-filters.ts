@@ -40,3 +40,4 @@ export interface TableFilterConfig<T = any> {
   className?: string // Classes CSS customizadas
 }
 
+

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useForm } from "react-hook-form"
-import { BarChart3, LineChart, AreaChart, PieChart, Check, TrendingUp } from "lucide-react"
+import { BarChart3, LineChart, AreaChart, PieChart, Check, TrendingUp, Radar, CircleDot } from "lucide-react"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,10 +25,14 @@ const CHART_TYPES: Array<{
   label: string
   icon: React.ComponentType<{ className?: string }>
 }> = [
-  { type: "bar", label: "Barra", icon: BarChart3 },
-  { type: "line", label: "Linha", icon: LineChart },
-  { type: "area", label: "Área", icon: AreaChart },
-  { type: "donut", label: "Rosca", icon: PieChart },
+  { type: "area-gradient", label: "Área - Gradiente", icon: AreaChart },
+  { type: "bar-interactive", label: "Barra - Interativo", icon: BarChart3 },
+  { type: "line-multiple", label: "Linha - Múltiplo", icon: LineChart },
+  { type: "line-interactive", label: "Linha - Interativo", icon: LineChart },
+  { type: "pie-label", label: "Pizza - Labels", icon: PieChart },
+  { type: "radar-multiple", label: "Radar - Múltiplo", icon: Radar },
+  { type: "radial-stacked", label: "Radial - Empilhado", icon: CircleDot },
+  { type: "bar-advanced", label: "Barra - Avançado", icon: BarChart3 },
   { type: "kpi", label: "KPI", icon: TrendingUp },
 ]
 
