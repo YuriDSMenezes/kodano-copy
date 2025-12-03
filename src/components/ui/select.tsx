@@ -128,7 +128,7 @@ function SelectContent({
         onClick={() => context.setIsOpen(false)}
       />
       <div
-        className="absolute z-20 mt-1 w-full rounded-md border border-[#E2E5E8] bg-white shadow-lg"
+        className="absolute z-20 mt-1 w-full rounded-md border border-[#E2E5E8] bg-white shadow-lg text-black"
         {...props}
       >
         {children}

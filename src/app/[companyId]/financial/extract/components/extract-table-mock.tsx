@@ -3,7 +3,7 @@
 import * as React from "react"
 import { ArrowUp, ArrowDown, RefreshCw, Banknote, Zap, AlertCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { formatCurrency, formatDateTime, getMovementTypeLabel, getOriginLabel, exportToCSV, exportToExcel } from "@/lib/extract-utils"
+import { formatCurrency, getMovementTypeLabel, getOriginLabel, exportToCSV, exportToExcel } from "@/lib/extract-utils"
 import type { Movement, MovementType, ExtractFilters } from "@/types/extract"
 import Link from "next/link"
 import { Table } from "@/components/Table/Table"
@@ -24,7 +24,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-001",
     organizationId: "org-test",
-    dateTime: new Date(),
     type: "credit",
     description: "Venda #12345",
     reference: { type: "transaction", id: "12345" },
@@ -36,7 +35,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-002",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 1 * 60 * 60 * 1000),
     type: "debit",
     description: "Taxa MDR cartão crédito",
     reference: { type: "transaction", id: "12345" },
@@ -48,7 +46,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-003",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 2 * 60 * 60 * 1000),
     type: "credit",
     description: "Venda #12346",
     reference: { type: "transaction", id: "12346" },
@@ -60,7 +57,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-004",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 3 * 60 * 60 * 1000),
     type: "debit",
     description: "Taxa MDR cartão débito",
     reference: { type: "transaction", id: "12346" },
@@ -72,7 +68,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-005",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 4 * 60 * 60 * 1000),
     type: "payout",
     description: "Payout Banco Itaú",
     amount: -50000.00,
@@ -83,7 +78,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-006",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 5 * 60 * 60 * 1000),
     type: "adjustment",
     description: "Ajuste manual - Correção de saldo",
     amount: 500.00,
@@ -94,7 +88,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-007",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 24 * 60 * 60 * 1000),
     type: "credit",
     description: "Venda #12340",
     reference: { type: "transaction", id: "12340" },
@@ -106,7 +99,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-008",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 25 * 60 * 60 * 1000),
     type: "debit",
     description: "Taxa MDR cartão crédito",
     reference: { type: "transaction", id: "12340" },
@@ -118,7 +110,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-009",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 26 * 60 * 60 * 1000),
     type: "chargeback",
     description: "Chargeback - Venda #12330",
     reference: { type: "dispute", id: "dispute-001" },
@@ -130,7 +121,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-010",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 27 * 60 * 60 * 1000),
     type: "credit",
     description: "Venda #12335",
     reference: { type: "transaction", id: "12335" },
@@ -142,7 +132,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-011",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 28 * 60 * 60 * 1000),
     type: "credit",
     description: "Estorno - Venda #12310",
     reference: { type: "transaction", id: "12310" },
@@ -154,7 +143,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-012",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 48 * 60 * 60 * 1000),
     type: "anticipation",
     description: "Antecipação - Venda #12320",
     reference: { type: "settlement", id: "settle-001" },
@@ -166,7 +154,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-013",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 49 * 60 * 60 * 1000),
     type: "debit",
     description: "Taxa de antecipação",
     reference: { type: "settlement", id: "settle-001" },
@@ -178,7 +165,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-014",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 50 * 60 * 60 * 1000),
     type: "credit",
     description: "Venda #12300",
     reference: { type: "transaction", id: "12300" },
@@ -190,7 +176,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-015",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 51 * 60 * 60 * 1000),
     type: "payout",
     description: "Payout Banco Bradesco",
     amount: -30000.00,
@@ -201,7 +186,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-016",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 72 * 60 * 60 * 1000),
     type: "credit",
     description: "Venda #12290",
     reference: { type: "transaction", id: "12290" },
@@ -213,7 +197,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-017",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 73 * 60 * 60 * 1000),
     type: "debit",
     description: "Taxa MDR",
     reference: { type: "transaction", id: "12290" },
@@ -225,7 +208,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-018",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 74 * 60 * 60 * 1000),
     type: "chargeback",
     description: "Chargeback - Venda #12280",
     reference: { type: "dispute", id: "dispute-002" },
@@ -237,7 +219,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-019",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 75 * 60 * 60 * 1000),
     type: "adjustment",
     description: "Ajuste manual - Reembolso",
     amount: 300.00,
@@ -248,7 +229,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-020",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 96 * 60 * 60 * 1000),
     type: "credit",
     description: "Venda #12270",
     reference: { type: "transaction", id: "12270" },
@@ -260,7 +240,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-021",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 97 * 60 * 60 * 1000),
     type: "anticipation",
     description: "Antecipação - Venda #12260",
     reference: { type: "settlement", id: "settle-002" },
@@ -272,7 +251,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-022",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 98 * 60 * 60 * 1000),
     type: "debit",
     description: "Taxa de antecipação",
     reference: { type: "settlement", id: "settle-002" },
@@ -284,7 +262,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-023",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 99 * 60 * 60 * 1000),
     type: "credit",
     description: "Estorno - Venda #12250",
     reference: { type: "transaction", id: "12250" },
@@ -296,7 +273,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-024",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 120 * 60 * 60 * 1000),
     type: "credit",
     description: "Venda #12240",
     reference: { type: "transaction", id: "12240" },
@@ -308,7 +284,6 @@ export const MOCK_MOVEMENTS_FOR_TABLE: Movement[] = [
   {
     id: "mov-025",
     organizationId: "org-test",
-    dateTime: new Date(Date.now() - 121 * 60 * 60 * 1000),
     type: "payout",
     description: "Payout Banco Santander",
     amount: -25000.00,
@@ -343,18 +318,6 @@ function getMovementColor(type: MovementType) {
 }
 
 export const movementTableColumns: ColumnDef<Movement>[] = [
-  {
-    accessorKey: "dateTime",
-    header: "Data/Hora",
-    cell: ({ row }) => {
-      return (
-        <div className="text-sm text-[#25313F] dark:text-[#FFFFFF]">
-          {formatDateTime(row.original.dateTime)}
-        </div>
-      )
-    },
-    enableColumnFilter: false,
-  },
   {
     accessorKey: "type",
     header: "Tipo",
@@ -537,7 +500,7 @@ export function ExtractTableWithMock({ currentFilters }: ExtractTableWithMockPro
         emptyMessage="Nenhuma movimentação encontrada"
         initialSorting={[
           {
-            id: "dateTime",
+            id: "type",
             desc: true,
           },
         ]}

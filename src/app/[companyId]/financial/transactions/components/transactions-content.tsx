@@ -102,7 +102,7 @@ export function TransactionsContent({
           emptyMessage="Nenhuma transação encontrada"
           initialSorting={[
             {
-              id: "createdAt",
+              id: "orderId",
               desc: true,
             },
           ]}

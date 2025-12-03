@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useCurrentOrganization } from "@/hooks/use-current-organization"
 import type { ExtractFilters, SavedView } from "@/types/extract"
 
-// Mock de visões salvas - será substituído por chamada de API
+const STORAGE_KEY_CURRENT_ORG = "current_organization_id"
+
 const MOCK_VIEWS: SavedView[] = [
   {
     id: "view-001",
@@ -25,22 +26,30 @@ export function useSavedViews() {
   const [views, setViews] = useState<SavedView[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const orgIdRef = useRef<string | null>(null)
 
   const loadViews = useCallback(async () => {
-    const orgId = getCurrentOrganizationId()
+    const orgId = typeof window !== "undefined" 
+      ? localStorage.getItem(STORAGE_KEY_CURRENT_ORG)
+      : null
+    
     if (!orgId) {
       setIsLoading(false)
       return
     }
 
+    if (orgIdRef.current === orgId) {
+      return
+    }
+
+    orgIdRef.current = orgId
+
     try {
       setIsLoading(true)
       setError(null)
 
-      // Simular chamada assíncrona
       await new Promise((resolve) => setTimeout(resolve, 200))
 
-      // Filtrar visões por organização
       const filteredViews = MOCK_VIEWS.filter((v) => v.organizationId === orgId)
       setViews(filteredViews)
     } catch (err) {
@@ -49,7 +58,7 @@ export function useSavedViews() {
     } finally {
       setIsLoading(false)
     }
-  }, [getCurrentOrganizationId])
+  }, [])
 
   useEffect(() => {
     loadViews()
@@ -57,7 +66,10 @@ export function useSavedViews() {
 
   const saveView = useCallback(
     async (name: string, description: string, filters: ExtractFilters) => {
-      const orgId = getCurrentOrganizationId()
+      const orgId = typeof window !== "undefined"
+        ? localStorage.getItem(STORAGE_KEY_CURRENT_ORG)
+        : null
+      
       if (!orgId) return
 
       try {
@@ -71,7 +83,6 @@ export function useSavedViews() {
           updatedAt: new Date(),
         }
 
-        // Simular chamada de API
         await new Promise((resolve) => setTimeout(resolve, 300))
 
         setViews((prev) => [...prev, newView])
@@ -80,12 +91,11 @@ export function useSavedViews() {
         throw new Error(err instanceof Error ? err.message : "Erro ao salvar visão")
       }
     },
-    [getCurrentOrganizationId]
+    []
   )
 
   const deleteView = useCallback(async (viewId: string) => {
     try {
-      // Simular chamada de API
       await new Promise((resolve) => setTimeout(resolve, 200))
 
       setViews((prev) => prev.filter((v) => v.id !== viewId))
@@ -97,7 +107,6 @@ export function useSavedViews() {
   const updateView = useCallback(
     async (viewId: string, updates: Partial<SavedView>) => {
       try {
-        // Simular chamada de API
         await new Promise((resolve) => setTimeout(resolve, 300))
 
         setViews((prev) =>

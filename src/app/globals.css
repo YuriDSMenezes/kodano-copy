@@ -41,6 +41,62 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  
+  /* Financial colors - Primary */
+  --color-financial-primary: var(--financial-primary);
+  --color-financial-primary-hover: var(--financial-primary-hover);
+  --color-financial-primary-light: var(--financial-primary-light);
+  --color-financial-primary-foreground: var(--financial-primary-foreground);
+  
+  /* Financial colors - Secondary */
+  --color-financial-secondary: var(--financial-secondary);
+  --color-financial-secondary-hover: var(--financial-secondary-hover);
+  --color-financial-secondary-light: var(--financial-secondary-light);
+  --color-financial-secondary-foreground: var(--financial-secondary-foreground);
+  
+  /* Financial colors - Success */
+  --color-financial-success-primary: var(--financial-success-primary);
+  --color-financial-success-hover: var(--financial-success-hover);
+  --color-financial-success-light: var(--financial-success-light);
+  --color-financial-success-text: var(--financial-success-text);
+  
+  /* Financial colors - Error */
+  --color-financial-error-primary: var(--financial-error-primary);
+  --color-financial-error-hover: var(--financial-error-hover);
+  --color-financial-error-light: var(--financial-error-light);
+  --color-financial-error-text: var(--financial-error-text);
+  
+  /* Financial colors - Warning */
+  --color-financial-warning-primary: var(--financial-warning-primary);
+  --color-financial-warning-hover: var(--financial-warning-hover);
+  --color-financial-warning-light: var(--financial-warning-light);
+  --color-financial-warning-text: var(--financial-warning-text);
+  
+  /* Financial colors - Gray scale */
+  --color-financial-gray-50: var(--financial-gray-50);
+  --color-financial-gray-100: var(--financial-gray-100);
+  --color-financial-gray-200: var(--financial-gray-200);
+  --color-financial-gray-300: var(--financial-gray-300);
+  --color-financial-gray-400: var(--financial-gray-400);
+  --color-financial-gray-500: var(--financial-gray-500);
+  --color-financial-gray-600: var(--financial-gray-600);
+  --color-financial-gray-700: var(--financial-gray-700);
+  --color-financial-gray-800: var(--financial-gray-800);
+  --color-financial-gray-900: var(--financial-gray-900);
+  
+  /* Financial colors - Chart */
+  --color-financial-chart-grid: var(--financial-chart-grid);
+  --color-financial-chart-tick: var(--financial-chart-tick);
+  --color-financial-chart-income: var(--financial-chart-income);
+  --color-financial-chart-expense: var(--financial-chart-expense);
+  
+  /* Financial colors - Hover states */
+  --color-financial-hover-bg: var(--financial-hover-bg);
+  --color-financial-hover-border: var(--financial-hover-border);
+  
+  /* Legacy support - manter compatibilidade */
+  --color-financial-success: var(--financial-success-primary);
+  --color-financial-error: var(--financial-error-primary);
 }
 
 :root {
@@ -88,6 +144,58 @@
   --dashboard-success: #10b981;
   --dashboard-warning: #f59e0b;
   --dashboard-error: #ef4444;
+  
+  /* Financial colors - Gray scale */
+  --financial-gray-50: #F9FAFB;
+  --financial-gray-100: #F3F4F6;
+  --financial-gray-200: #E5E7EB;
+  --financial-gray-300: #D1D5DB;
+  --financial-gray-400: #9CA3AF;
+  --financial-gray-500: #6B7280;
+  --financial-gray-600: #4B5563;
+  --financial-gray-700: #374151;
+  --financial-gray-800: #1F2937;
+  --financial-gray-900: #111827;
+  
+  /* Financial colors - Primary (baseado em #00303B) */
+  --financial-primary: #00303B;
+  --financial-primary-hover: #004A5A;
+  --financial-primary-light: #E6F2F4;
+  --financial-primary-foreground: #FFFFFF;
+  
+  /* Financial colors - Secondary (harmonioso com #00303B) */
+  --financial-secondary: #245E60;
+  --financial-secondary-hover: #2D7376;
+  --financial-secondary-light: #F0F7F8;
+  --financial-secondary-foreground: #FFFFFF;
+  
+  /* Financial colors - Success (verde-teal harmonioso) */
+  --financial-success-primary: #00A896;
+  --financial-success-hover: #008B7A;
+  --financial-success-light: #E6F7F5;
+  --financial-success-text: #006B5C;
+  
+  /* Financial colors - Error (vermelho para perdas) */
+  --financial-error-primary: #E63946;
+  --financial-error-hover: #D62839;
+  --financial-error-light: #FEE8EA;
+  --financial-error-text: #B91C2C;
+  
+  /* Financial colors - Warning (amarelo/laranja harmonioso) */
+  --financial-warning-primary: #FFB84D;
+  --financial-warning-hover: #FFA726;
+  --financial-warning-light: #FFF8ED;
+  --financial-warning-text: #E68900;
+  
+  /* Financial colors - Chart */
+  --financial-chart-grid: #F0F0F0;
+  --financial-chart-tick: #9CA3AF;
+  --financial-chart-income: #00A896;
+  --financial-chart-expense: #E63946;
+  
+  /* Financial colors - Hover states */
+  --financial-hover-bg: #F9FAFB;
+  --financial-hover-border: #E5E7EB;
 }
 
 .dark {
@@ -134,6 +242,58 @@
   --dashboard-success: #34d399;
   --dashboard-warning: #fbbf24;
   --dashboard-error: #f87171;
+  
+  /* Financial colors - Gray scale (dark mode) */
+  --financial-gray-50: #1F2937;
+  --financial-gray-100: #374151;
+  --financial-gray-200: #4B5563;
+  --financial-gray-300: #6B7280;
+  --financial-gray-400: #9CA3AF;
+  --financial-gray-500: #D1D5DB;
+  --financial-gray-600: #E5E7EB;
+  --financial-gray-700: #F3F4F6;
+  --financial-gray-800: #F9FAFB;
+  --financial-gray-900: #FFFFFF;
+  
+  /* Financial colors - Primary (dark mode) */
+  --financial-primary: #00C8DC;
+  --financial-primary-hover: #00B8CC;
+  --financial-primary-light: #00303B;
+  --financial-primary-foreground: #FFFFFF;
+  
+  /* Financial colors - Secondary (dark mode) */
+  --financial-secondary: #4FD1C7;
+  --financial-secondary-hover: #5FE1D7;
+  --financial-secondary-light: #245E60;
+  --financial-secondary-foreground: #FFFFFF;
+  
+  /* Financial colors - Success (dark mode) */
+  --financial-success-primary: #34D399;
+  --financial-success-hover: #10B981;
+  --financial-success-light: #00303B;
+  --financial-success-text: #6EE7B7;
+  
+  /* Financial colors - Error (dark mode) */
+  --financial-error-primary: #F87171;
+  --financial-error-hover: #EF4444;
+  --financial-error-light: #1F2937;
+  --financial-error-text: #FCA5A5;
+  
+  /* Financial colors - Warning (dark mode) */
+  --financial-warning-primary: #FBBF24;
+  --financial-warning-hover: #F59E0B;
+  --financial-warning-light: #1F2937;
+  --financial-warning-text: #FCD34D;
+  
+  /* Financial colors - Chart (dark mode) */
+  --financial-chart-grid: #374151;
+  --financial-chart-tick: #9CA3AF;
+  --financial-chart-income: #34D399;
+  --financial-chart-expense: #F87171;
+  
+  /* Financial colors - Hover states (dark mode) */
+  --financial-hover-bg: #374151;
+  --financial-hover-border: #4B5563;
 }
 
 @layer base {

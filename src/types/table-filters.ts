@@ -34,10 +34,10 @@ export interface TableFilterConfig<T = any> {
   label: string
   type: FilterType
   accessor: (item: T) => any
-  options?: SelectOption[] // Para select e multiSelect
-  presets?: DateRangePreset[] // Para dateRange
-  placeholder?: string // Para text e numberRange
-  className?: string // Classes CSS customizadas
+  options?: SelectOption[]
+  presets?: DateRangePreset[]
+  placeholder?: string
+  className?: string
 }
 
 

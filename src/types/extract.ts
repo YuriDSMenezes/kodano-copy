@@ -16,7 +16,6 @@ export type MovementOrigin =
 export interface Movement {
   id: string
   organizationId: string
-  dateTime: Date
   type: MovementType
   description: string
   reference?: {
@@ -26,7 +25,7 @@ export interface Movement {
   amount: number
   balanceAfter: number
   origin: MovementOrigin
-  originName?: string // Ex: "Cielo", "Stone", "Ajuste interno"
+  originName?: string
 }
 
 export interface ExtractFilters {
@@ -41,7 +40,7 @@ export interface ExtractFilters {
     min?: number
     max?: number
   }
-  reference?: string // ID de transação, liquidação ou disputa
+  reference?: string
 }
 
 export interface SavedView {
@@ -55,9 +54,9 @@ export interface SavedView {
 }
 
 export interface BalanceData {
-  available: number // Saldo disponível para saque imediato
-  pending: number // Saldo a liquidar (vendas futuras, D+X)
-  blocked: number // Valores bloqueados (risco, chargebacks, reservas)
+  available: number
+  pending: number
+  blocked: number
   organizationId: string
 }
 
